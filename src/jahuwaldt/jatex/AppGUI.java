@@ -39,7 +39,7 @@ import java.nio.charset.StandardCharsets;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: May 10, 2013
-*  @version March 30, 2014
+*  @version April 18, 2014
 **/
 public class AppGUI extends MDIApplication {
 
@@ -179,7 +179,7 @@ public class AppGUI extends MDIApplication {
 		
 			URL url = loader.getResource( urlStr);
 			
-			InputStreamReader reader = new InputStreamReader( url.openStream(), StandardCharsets.UTF_8 );
+			InputStreamReader reader = new InputStreamReader( url.openStream(), "UTF-8" );
 			StringWriter writer = new StringWriter();
 			int character = reader.read();
 			while (character != -1) {
