@@ -39,7 +39,7 @@ import java.util.Calendar;
  * <p> * Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: February 16, 2000
- * @version February 15, 2014
+ * @version April 16, 2014
  */
 public class AppUtilities {
 
@@ -991,6 +991,71 @@ public class AppUtilities {
 		return null;
 	}
 	
+    /**
+     * Method that brings up a file chooser dialog and allows the user to select a directory.
+     *
+     * @param parent The owner of the dialog (<code>null</code> is fine).
+     * @param mode Either FileDialog.LOAD or FileDialog.SAVE.
+     * @param message The message for the dialog. Something like "Choose a name for this directory:".
+     * @param directory The directory to prompt the user with by default (<code>null</code> is fine).
+     * @param filter The filename filter to use (<code>null</code> means no filter).
+     * @return The file selected by the user, or <code>null</code> if no file was selected.
+     */
+    public static File selectDirectory(Component parent, int mode, String message,
+            String directory, FilenameFilter filter) {
+
+        Frame frame;
+        if (parent == null)
+            frame = new Frame();
+        else
+            frame = getFrameForComponent(parent);
+
+        if (message == null)
+            message = "";
+
+        File theFile = null;
+        if (isMacOS()) {
+            //	Use the native file chooser (the Java Swing one is inadequate for MacOS users).
+
+            // Bring up a directory chooser.
+            System.setProperty("apple.awt.fileDialogForDirectories", "true");
+            FileDialog fd = new FileDialog(frame, message, mode);
+            fd.addNotify();
+
+            if (directory != null && !directory.equals(""))
+                // Prompt the user with the existing directory path.
+                fd.setDirectory(directory);
+
+            if (filter != null)
+                fd.setFilenameFilter(filter);
+
+            fd.setVisible(true);
+            String fileName = fd.getFile();
+
+            if (fileName != null)
+                //	The user has chosen a directory.
+                theFile = new File(fd.getDirectory(), fileName);
+
+            System.setProperty("apple.awt.fileDialogForDirectories", "false");
+
+        } else {
+            //	Use the Java Swing file chooser.
+            JFileChooser fc = new JFileChooser(directory);
+            fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+            int returnVal;
+            if (mode == FileDialog.LOAD)
+                returnVal = fc.showOpenDialog(parent);
+            else
+                returnVal = fc.showSaveDialog(parent);
+
+            if (returnVal == JFileChooser.APPROVE_OPTION)
+                //	The user has chosen a directory.
+                theFile = fc.getSelectedFile();
+        }
+
+        return theFile;
+    }
+
 	/**
 	*  Method that displays a "Save As..." dialog asking the user to select or input a file name to
 	*  save a file to and returns a reference to the chosen file.  This version of selectFile automatically
