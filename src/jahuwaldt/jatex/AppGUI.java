@@ -1,12 +1,10 @@
 package jahuwaldt.jatex;
 
-
-
+import com.centerkey.utils.BareBonesBrowserLaunch;
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
-
 import java.awt.Frame;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -15,7 +13,6 @@ import java.io.InputStreamReader;
 import java.io.StringWriter;
 import java.net.URL;
 import java.util.ResourceBundle;
-
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JMenu;
@@ -23,14 +20,10 @@ import javax.swing.JMenuBar;
 import javax.swing.UIManager;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
-
 import net.roydesign.app.AboutJMenuItem;
 import net.roydesign.app.PreferencesJMenuItem;
 import net.roydesign.app.QuitJMenuItem;
 import net.roydesign.ui.StandardMacAboutFrame;
-
-import com.centerkey.utils.BareBonesBrowserLaunch;
-import java.nio.charset.StandardCharsets;
 
 
 /**
@@ -39,7 +32,7 @@ import java.nio.charset.StandardCharsets;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: May 10, 2013
-*  @version April 18, 2014
+*  @version April 26, 2014
 **/
 public class AppGUI extends MDIApplication {
 
@@ -119,13 +112,12 @@ public class AppGUI extends MDIApplication {
             @Override
 			public void actionPerformed(ActionEvent e) {
 				ResourceBundle resBundle = getResourceBundle();
-				ClassLoader loader = getClassLoader();
                 
 				//  Load in the application's icon image.
 				Icon appIcon = null;
 				
 				try {
-					URL imgURL = loader.getResource( resBundle.getString("applicationIconURL") );
+					URL imgURL = ClassLoader.getSystemResource( resBundle.getString("applicationIconURL") );
 					appIcon = new ImageIcon(imgURL);
 				} catch (Exception ex) {ex.printStackTrace();}
 				
@@ -134,7 +126,7 @@ public class AppGUI extends MDIApplication {
 					appIcon = UIManager.getIcon("OptionPane.informationIcon");
 				
 				//  Read in the about box text information.
-				String credits = readAboutText(loader, resBundle.getString("aboutTextURLStr"));
+				String credits = readAboutText(resBundle.getString("aboutTextURLStr"));
 				
 				String aName = resBundle.getString("appName");
 				String aVersion = resBundle.getString("appVersion");
@@ -160,24 +152,14 @@ public class AppGUI extends MDIApplication {
 		return about;
 	}
 	
-    /**
-     * This method decides on which class loader is to be used by all resource/class
-     * loading in this class. At the very least you should use the current thread's
-     * context loader. A better strategy would be to use techniques shown in
-     * http://www.javaworld.com/javaworld/javaqa/2003-06/01-qa-0606-load.html 
-     */
-    private static ClassLoader getClassLoader() {
-        return Thread.currentThread().getContextClassLoader();
-    }
-	
 	/**
 	*  Method that handles reading in the contents of the text region of the about box from a text file.
 	**/
-	private String readAboutText(ClassLoader loader, String urlStr) {
+	private String readAboutText(String urlStr) {
 		String text;
 		try {
 		
-			URL url = loader.getResource( urlStr);
+			URL url = ClassLoader.getSystemResource(urlStr);
 			
 			InputStreamReader reader = new InputStreamReader( url.openStream(), "UTF-8" );
 			StringWriter writer = new StringWriter();
