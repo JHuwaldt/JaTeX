@@ -45,7 +45,7 @@ import javax.swing.UIManager;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version May 10, 2013
+ * @version January 9, 2015
  */
 public class PNGPanel extends JPanel {
 
@@ -56,7 +56,7 @@ public class PNGPanel extends JPanel {
     private JPopupMenu popup;
 
     /**
-     * Creates a new instance of PNGPanel
+     * Creates a new instance of a PNGPanel
      */
     public PNGPanel() {
         setBackground(UIManager.getColor("Label.background"));
@@ -109,10 +109,22 @@ public class PNGPanel extends JPanel {
         }
     }
 
+    /**
+     * Return the image associated with this panel or null if there is none.
+     * 
+     * @return the image associated with this panel or null.
+     */
     public PNGImage getPNGImage() {
         return pngImage;
     }
 
+    /**
+     * Set the image associated with this panel.
+     * 
+     * @param pngImage The PNG image to associate with this panel.
+     * @throws IOException If there is any problem turning the PNGImage object
+     * into an on-screen image.
+     */
     public void setPNGImage(PNGImage pngImage) throws IOException {
         if (pngImage != null) {
             this.pngImage = pngImage;
@@ -128,10 +140,24 @@ public class PNGPanel extends JPanel {
         revalidate();
     }
 
+    /**
+     * Set the PNG meta data handler used by this panel to ensure that the GUI
+     * stays in synch with the displayed equation after a drag-n-drop and file
+     * open.
+     * 
+     * @param pngMetaDataHandler The PNG meta data handler to use.
+     */
     public void setPNGMetaDataHandler(PNGMetaDataHandler pngMetaDataHandler) {
         this.pngMetaDataHandler = pngMetaDataHandler;
     }
 
+    /**
+     * Updates the GUI to be consistent with the meta data in the supplied
+     * PNGImage.
+     * 
+     * @param pngImage The PNG image to make the GUI consistent with.
+     * @return True if the meta-data was successfully read in.
+     */
     public boolean updateMetaData(PNGImage pngImage) {
         return pngMetaDataHandler.updateMetaData(pngImage);
     }

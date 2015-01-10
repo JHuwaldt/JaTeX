@@ -29,18 +29,19 @@ import jahuwaldt.swing.AppUtilities;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import javax.imageio.IIOException;
 import javax.swing.JOptionPane;
 
 /**
- * Handle update meta data on PNGImage and preferences/GUI from file open menu or
+ * Handle the updating of meta data on PNGImage objects created from file open menu or
  * drag-and-drop.
  *
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version May 15, 2013
+ * @version January 9, 2015
  */
 public class PNGMetaDataHandler {
 
@@ -50,7 +51,13 @@ public class PNGMetaDataHandler {
     private final LatexEditorPane latexEditorPane;
 
     /**
-     * Creates a new instance of PNGMetaDataHandler
+     * Creates a new instance of PNGMetaDataHandler.
+     * 
+     * @param parent The application window that is the parent of this handler.
+     * @param pngPanel The PNGPanel that contains the PNG image this meta-data
+     * handler is associated with.
+     * @param latexEditorPane The LatexEditorPane where the equation is being edited.
+     * @param prefs The preferences for this application.
      */
     public PNGMetaDataHandler(MainWindow parent, PNGPanel pngPanel, LatexEditorPane latexEditorPane, AppPreferences prefs) {
         this.parent = parent;
@@ -59,6 +66,13 @@ public class PNGMetaDataHandler {
         this.prefs = prefs;
     }
 
+    /**
+     * Update the preferences and current equation in this application based on
+     * the meta data found in the specified PNG image file.
+     * 
+     * @param file The PNG image file to have the meta data read in from.
+     * @return Returns true if everything worked and false if the meta data was not read.
+     */
     public boolean updateMetaData(File file) {
         boolean res = false;
 
@@ -67,7 +81,7 @@ public class PNGMetaDataHandler {
             res = updateMetaData(pngImage);
         } catch (FileNotFoundException ex) {
             ResourceBundle resBundle = parent.app.getResourceBundle();
-            JOptionPane.showMessageDialog(parent, resBundle.getString("fileNotFoundMsg") + " " + file.getPath(),
+            JOptionPane.showMessageDialog(parent, MessageFormat.format(resBundle.getString("fileNotFoundMsg"),file.getPath()),
                     resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
         } catch (IOException ioex) {
             ResourceBundle resBundle = parent.app.getResourceBundle();
@@ -78,6 +92,13 @@ public class PNGMetaDataHandler {
         return res;
     }
 
+    /**
+     * Update the preferences and current equation in this application based on
+     * the meta data found in the specified PNGImage object.
+     * 
+     * @param pngImage The PNGImage object to pull the meta data from.
+     * @return Returns true if everything worked and false if the meta data was not read.
+     */
     public boolean updateMetaData(PNGImage pngImage) {
 
         boolean res = false;

@@ -51,8 +51,9 @@ import javax.swing.TransferHandler;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version May 10, 2013
+ * @version January 9, 2015
  */
+@SuppressWarnings("StaticNonFinalUsedInInitialization")
 class PNGTransferHandler extends TransferHandler implements Transferable {
 
     private static final Logger log = Logger.getLogger(PNGTransferHandler.class.getName());

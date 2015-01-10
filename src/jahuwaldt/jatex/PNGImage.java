@@ -56,10 +56,11 @@ import org.w3c.dom.ls.LSSerializer;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version May 15, 2013
+ * @version January 9, 2015
  */
 public class PNGImage {
 
+    private static final boolean DEBUG = false;
     private static final String LATEX_PREAMBLE = "LaTeXPreamble";
     private static final String LATEX_POSTAMBLE = "LaTeXPostamble";
     private static final String LATEX_DVIPNGOPTIONS = "LaTexDviPngOptions";
@@ -72,21 +73,35 @@ public class PNGImage {
     private File mTempFile;
 
     /**
-     * Creates a new instance of PNGImage
+     * Creates a new instance of PNGImage.
+     * 
+     * @param file A reference to the PNG format image file to read in.
+     * @throws java.io.IOException if there are any problems reading from the
+     * file.
      */
     public PNGImage(File file) throws IOException {
         this(new BufferedInputStream(new FileInputStream(file)));
     }
 
     /**
-     * Creates a new instance of PNGImage
+     * Creates a new instance of PNGImage.
+     * The output stream is closed automatically by this method upon completion.
+     * 
+     * @param is A stream for reading from a PNG image.
+     * @throws java.io.IOException if there are any problems reading from the
+     * stream.
      */
     public PNGImage(InputStream is) throws IOException {
         this(ImageIO.createImageInputStream(is));
     }
 
     /**
-     * Creates a new instance of PNGImage
+     * Creates a new instance of PNGImage.
+     * The output stream is closed automatically by this method upon completion.
+     * 
+     * @param iin A stream for reading from a PNG image.
+     * @throws java.io.IOException if there are any problems reading from the
+     * stream.
      */
     public PNGImage(ImageInputStream iin) throws IOException {
 
@@ -103,8 +118,9 @@ public class PNGImage {
 
                 mMetadata = mImage.getMetadata();
                 mRootNode = mMetadata.getAsTree(mMetadata.getNativeMetadataFormatName());
-                // debug
-                //printMetadata(rootNode);
+                
+                if (DEBUG)
+                    printMetadata(mRootNode);
 
                 mTEXtNode = gettEXt(mRootNode);
             } finally {
@@ -113,11 +129,16 @@ public class PNGImage {
                 if (reader != null)
                     reader.dispose();
             }
+        } else {
+            throw new IOException("No PNG reader could be found.");
         }
     }
 
     /**
      * Write out the PNG with meta-data to the specified file.
+     * 
+     * @param file The file to write the PNG data to.
+     * @throws java.io.IOException if there is any problem writing to the file.
      */
     public void writeTo(File file) throws IOException {
         writeTo(ImageIO.createImageOutputStream(file));
@@ -125,6 +146,10 @@ public class PNGImage {
 
     /**
      * Write out the PNG with meta-data to the specified image output stream.
+     * The output stream is closed automatically by this method upon completion.
+     * 
+     * @param iout The output stream to write the PNG data to.
+     * @throws java.io.IOException if there is any problem writing to the stream.
      */
     public void writeTo(ImageOutputStream iout) throws IOException {
         ImageWriter writer = null;
@@ -137,8 +162,8 @@ public class PNGImage {
 
                 mMetadata.setFromTree(mMetadata.getNativeMetadataFormatName(), mRootNode);
 
-                // debug
-                //printMetadata(iioMetadata.getAsTree(iioMetadata.getNativeMetadataFormatName()));
+                if (DEBUG)
+                    printMetadata(mMetadata.getAsTree(mMetadata.getNativeMetadataFormatName()));
 
                 writer.write(mImage);
             } finally {
@@ -152,6 +177,8 @@ public class PNGImage {
 
     /**
      * Get the Java image from this PNGImage object. Use for display.
+     * 
+     * @return The Java BufferedImage object representing this PNG image.
      */
     public BufferedImage getBufferedImage() {
         return (BufferedImage) mImage.getRenderedImage();
@@ -159,6 +186,9 @@ public class PNGImage {
 
     /**
      * Get this PNGImage as a byte array.
+     * 
+     * @return This PNG image as an encoded byte-array.
+     * @throws java.io.IOException if there is any problem creating the byte-array.
      */
     public byte[] getBytes() throws IOException {
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
@@ -168,11 +198,16 @@ public class PNGImage {
     }
 
     /**
-     * Get this PNGImage as a File.
-     *
-     * Call removeFile() to remove stale cashed file, e.g. in settEXtEntry()
+     * Get this PNGImage as a File.  This writes out a file containing this
+     * object's PNG image data and returns a reference to it.
+     * 
+     * @return A reference to a file containing this PNG image.
+     * @throws java.io.IOException if there is any problem creating the PNG file
+     * from the image data in this PNGImage object.
      */
-    public File getFile() throws IOException {
+    public synchronized File getFile() throws IOException {
+        // Remember to call removeTempFile() to remove the file if it becomes stale, e.g. in settEXtEntry().
+        
         if (mTempFile == null || !mTempFile.exists()) {
             mTempFile = File.createTempFile("JaTeX", ".png");
             writeTo(mTempFile);
@@ -181,11 +216,21 @@ public class PNGImage {
         return mTempFile;
     }
 
-    // metadata accessors/mutators
+    /**
+     * Set the LaTeX pre-amble stored in this PNG's meta data.
+     * 
+     * @param s A String representing this PNG's LaTeX pre-amble.
+     */
     public void setLatexPreamble(String s) {
         settEXtEntry(LATEX_PREAMBLE, s);
     }
 
+    /**
+     * Return the LaTeX pre-amble stored with this PNG's meta data.
+     * 
+     * @return This PNG's LaTeX pre-amble.
+     * @throws IIOException If any problem occurs retrieving the meta data.
+     */
     public String getLatexPreamble() throws IIOException {
         String value;
         try {
@@ -198,10 +243,21 @@ public class PNGImage {
         return value;
     }
 
+    /**
+     * Set the LaTeX post-amble stored in this PNG's meta data.
+     * 
+     * @param s A String representing this PNG's LaTeX post-amble.
+     */
     public void setLatexPostamble(String s) {
         settEXtEntry(LATEX_POSTAMBLE, s);
     }
 
+    /**
+     * Return the LaTeX post-amble stored with this PNG's meta data.
+     * 
+     * @return This PNG's LaTeX post-amble.
+     * @throws IIOException If any problem occurs retrieving the meta data.
+     */
     public String getLatexPostamble() throws IIOException {
         String value;
         try {
@@ -214,10 +270,21 @@ public class PNGImage {
         return value;
     }
 
+    /**
+     * Set the DVIPNG command line options stored in this PNG's meta data.
+     * 
+     * @param s A String representing this PNG's DVIPNG command line options.
+     */
     public void setDvipngOptions(String s) {
         settEXtEntry(LATEX_DVIPNGOPTIONS, s);
     }
 
+    /**
+     * Return the DVIPNG command line options stored with this PNG's meta data.
+     * 
+     * @return This PNG's DVIPNG command line options.
+     * @throws IIOException If any problem occurs retrieving the meta data.
+     */
     public String getDvipngOptions() throws IIOException {
         String value;
         try {
@@ -230,10 +297,21 @@ public class PNGImage {
         return value;
     }
 
+    /**
+     * Set the equation text point size stored in this PNG's meta data.
+     * 
+     * @param size This PNG's equation text point size.
+     */
     public void setPointSize(int size) {
         settEXtEntry(LATEX_POINTSIZE, Integer.toString(size));
     }
 
+    /**
+     * Return the equation text point size stored with this PNG's meta data.
+     * 
+     * @return This PNG's equation text point size.
+     * @throws IIOException If any problem occurs retrieving the meta data.
+     */
     public int getPointSize() throws IIOException {
         try {
             String str = gettEXtEntry(LATEX_POINTSIZE);
@@ -247,10 +325,21 @@ public class PNGImage {
         }
     }
 
+    /**
+     * Set the equation LaTeX code stored in this PNG's meta data.
+     * 
+     * @param s This PNG's equation LaTeX code.
+     */
     public void setLatexEquation(String s) {
         settEXtEntry(LATEX_EQUATION, s);
     }
 
+    /**
+     * Return the equation LaTeX code stored with this PNG's meta data.
+     * 
+     * @return This PNG's equation LaTeX code.
+     * @throws IIOException If any problem occurs retrieving the meta data.
+     */
     public String getLatexEquation() throws IIOException {
         String value;
         try {
@@ -264,6 +353,13 @@ public class PNGImage {
         
     }
 
+    /**
+     * Method that sets the specified tEXtEntry key to the specified value
+     * in the PNG meta data.
+     * 
+     * @param keyword  Keyword indicating the entry in the meta data to be set.
+     * @param value The value to store in the meta data with the specified keyword.
+     */
     private void settEXtEntry(String keyword, String value) {
         final String tEXtEntry = "tEXtEntry";
 
@@ -294,9 +390,18 @@ public class PNGImage {
         }
 
 
-        removeTempFile();   // cashed file is now stale.
+        removeTempFile();   // cached file is now stale.
     }
 
+    /**
+     * Method that returns the String associated with the specified tEXtEntry
+     * key.
+     * 
+     * @param keyword The key to return the meta-data for.
+     * @return The meta-data String associated with the specified keyword in
+     * this PNG's meta-data.
+     * @throws IIOException if there is any problem reading the meta-data.
+     */
     private String gettEXtEntry(String keyword) throws IIOException {
         final String tEXtEntry = "tEXtEntry";
         Node tEXtEntryNode;
@@ -324,6 +429,12 @@ public class PNGImage {
         return tEXtEntryValue;
     }
 
+    /**
+     * Return a reference to the root tEXt node in the PNG image meta-data.
+     * 
+     * @param rootNode The root node for all PNG meta-data.
+     * @return The node that is the root of all tEXt data in the PNG file.
+     */
     private Node gettEXt(Node rootNode) {
         final String tEXt = "tEXt";
         Node tEXtNode = null;
@@ -344,7 +455,7 @@ public class PNGImage {
     }
 
     /**
-     * Call when cashed mTempFile is stale, e.g. in settEXtEntry().
+     * Call when cached mTempFile is stale, e.g. in settEXtEntry().
      */
     private void removeTempFile() {
         if (mTempFile != null) {
@@ -353,6 +464,11 @@ public class PNGImage {
         mTempFile = null;
     }
 
+    /**
+     * Print the data at the specified node as a debugging approach.
+     * 
+     * @param node The node to have it's data printed.
+     */
     private void printMetadata(Node node) {
         try {
             DOMImplementationRegistry registry = DOMImplementationRegistry.newInstance();
@@ -363,6 +479,7 @@ public class PNGImage {
             writer.getDomConfig().setParameter("format-pretty-print", Boolean.TRUE);
             output.setByteStream(System.out);
             writer.write(node, output);
+            
         } catch (Exception ex) {
             ex.printStackTrace();
         }

@@ -1,7 +1,7 @@
 /*
  *  MainWindow  -- The main application window for the JaTeX program.
  *
- *  Copyright (C) 2013-2014, Joseph A. Huwaldt
+ *  Copyright (C) 2013-2015, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -21,14 +21,13 @@
 package jahuwaldt.jatex;
 
 
-import jahuwaldt.jatex.latexeditor.MathSymbolButton;
 import jahuwaldt.jatex.latexeditor.LatexEditorPane;
+import jahuwaldt.jatex.latexeditor.MathSymbolButton;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.QuitListener;
 import jahuwaldt.swing.SpringUtilities;
-
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
@@ -38,6 +37,7 @@ import java.awt.FileDialog;
 import java.awt.GridLayout;
 import java.awt.Toolkit;
 import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.dnd.DnDConstants;
 import java.awt.dnd.DropTarget;
 import java.awt.dnd.DropTargetAdapter;
@@ -54,7 +54,6 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
-
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.JButton;
@@ -73,7 +72,6 @@ import javax.swing.KeyStroke;
 import javax.swing.SpringLayout;
 import javax.swing.SwingWorker;
 import javax.swing.WindowConstants;
-
 import net.roydesign.app.AboutJMenuItem;
 import net.roydesign.app.PreferencesJMenuItem;
 import net.roydesign.app.QuitJMenuItem;
@@ -85,7 +83,7 @@ import net.roydesign.app.QuitJMenuItem;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: May 10, 2013
- * @version March 30, 2014
+ * @version January 9, 2015
  */
 public class MainWindow extends JFrame {
 
@@ -122,9 +120,11 @@ public class MainWindow extends JFrame {
     /**
      * Constructor for our application window.
      *
-     * @param application A reference to the application that created this window.
-	*
+     * @param application A reference to the application that created this
+     * window.
+     * @throws java.lang.NoSuchMethodException if an internal method is absent.
      */
+    @SuppressWarnings("LeakingThisInConstructor")
     public MainWindow(MainApp application) throws NoSuchMethodException {
         super(application.getResourceBundle().getString("appName") + ", "
                 + application.getResourceBundle().getString("version") + " "
@@ -135,27 +135,27 @@ public class MainWindow extends JFrame {
 
         //  Save a reference to the application instance.
         app = application;
-        prefs = (AppPreferences)app.getPreferences();
+        prefs = (AppPreferences) app.getPreferences();
 
         //  Define the objects we need.
         _pngPanel = new PNGPanel();
         _latexEditorPane = new LatexEditorPane(app.getResourceBundle());
         _pngMetaDataHandler = new PNGMetaDataHandler(this, _pngPanel, _latexEditorPane, prefs);
         _pngPanel.setPNGMetaDataHandler(_pngMetaDataHandler);
-        
+
         _latexEditorPane.setFont(new java.awt.Font("Monospaced", 0, 12));
         _latexEditorPane.setAutoscrolls(false);
 
         //  Define the object that runs the native processes.
         _nativeRuntime = new RunLatex(app.getResourceBundle(), prefs);
-        
+
         // Layout the display of this window.
         layoutDisplay();
 
         //	Set up the menu bar.
         JMenuBar menuBar = createMenuBar();
         this.setJMenuBar(menuBar);
-        
+
         //  Add editorPane actions to the main menu
         _latexEditorPane.undoActionTo(_undoMenuItem);
         _latexEditorPane.redoActionTo(_redoMenuItem);
@@ -182,104 +182,107 @@ public class MainWindow extends JFrame {
         //  Position the window so that each new window can be seen.
         AppUtilities.positionWindow(this, getWidth(), getHeight());
 
-        
         //  Add support for drag and drop to this image topPanel.
-		DropTarget droptarget = new DropTarget(_pngPanel, DnDConstants.ACTION_COPY, new FileDTListener(), true);
-        
+        DropTarget droptarget = new DropTarget(_pngPanel, DnDConstants.ACTION_COPY, new FileDTListener(), true);
+
         //  Have the editor field request the focus.
         _latexEditorPane.requestFocusInWindow();
     }
 
     //-----------------------------------------------------------------------------------
-	/**
-	*  A class that listens for Drag & Drop events that contain files.  When a drop event is received,
-	*  this class reads in any PNG files that were dropped.
-	**/
-	private class FileDTListener extends DropTargetAdapter {
-		
-		/**
-		*  Called when a drag operation is ongoing, while the mouse pointer is still
-		*  over the operable part of the drop site for the <code>DropTarget</code>
-		*  registered with this listener.
-		*  This implementation will accept only COPY drop actions for javaFileListFlavor flavors.
-		**/
-        @Override
-		public void dragOver(DropTargetDragEvent ev)  {
-			dropTargetDrag(ev);
-		}
-		
-		/**
-		*  Called if the user has modified the current drop gesture.
-		*  This implementation will accept only COPY drop actions for javaFileListFlavor flavors.
-		**/
-        @Override
-		public void dropActionChanged(DropTargetDragEvent ev) {
-			dropTargetDrag(ev);
-		}
-		
-		private void dropTargetDrag(DropTargetDragEvent ev) {
-			//	Accept only file list compatible data.
-			if (ev.isDataFlavorSupported(DataFlavor.javaFileListFlavor))
-				ev.acceptDrag(DnDConstants.ACTION_COPY);	//	Accept only a COPY type of transfer.
-			else
-				ev.rejectDrag();
-		}
-		
-		/**
-		* Called when the drag operation has terminated with a drop on the
-		* operable part of the drop site for the <code>DropTarget</code> registered
-		* with this listener.
-		* This implementation will process the drop event, extract the file list
-		* and load the first PNG file found in the list.
-		**/
-		@SuppressWarnings("unchecked")
-        @Override
-		public void drop(DropTargetDropEvent ev) {
-			
-			//	Accept only COPY drops.
-			ev.acceptDrop(DnDConstants.ACTION_COPY);
+    /**
+     * A class that listens for Drag & Drop events that contain files. When a
+     * drop event is received, this class reads in any PNG files that were
+     * dropped.
+     */
+    private class FileDTListener extends DropTargetAdapter {
 
-			try {
-				ev.getSource();
-				List<File> files = (List<File>)ev.getTransferable().getTransferData(DataFlavor.javaFileListFlavor);
-				
-				//	Process the files, one at a time.
-				for (File theFile : files) {
-					
-					//	Is the file a real file (and not a directory)?
-					if (theFile.isFile()) {
+        /**
+         * Called when a drag operation is ongoing, while the mouse pointer is
+         * still over the operable part of the drop site for the
+         * <code>DropTarget</code> registered with this listener. This
+         * implementation will accept only COPY drop actions for
+         * javaFileListFlavor flavors.
+         */
+        @Override
+        public void dragOver(DropTargetDragEvent ev) {
+            dropTargetDrag(ev);
+        }
+
+        /**
+         * Called if the user has modified the current drop gesture. This
+         * implementation will accept only COPY drop actions for
+         * javaFileListFlavor flavors.
+         */
+        @Override
+        public void dropActionChanged(DropTargetDragEvent ev) {
+            dropTargetDrag(ev);
+        }
+
+        private void dropTargetDrag(DropTargetDragEvent ev) {
+            //	Accept only file list compatible data.
+            if (ev.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
+                ev.acceptDrag(DnDConstants.ACTION_COPY);	//	Accept only a COPY type of transfer.
+            } else {
+                ev.rejectDrag();
+            }
+        }
+
+        /**
+         * Called when the drag operation has terminated with a drop on the
+         * operable part of the drop site for the <code>DropTarget</code>
+         * registered with this listener. This implementation will process the
+         * drop event, extract the file list and load the first PNG file found
+         * in the list.
+         */
+        @Override
+        public void drop(DropTargetDropEvent ev) {
+
+            //	Accept only COPY drops.
+            ev.acceptDrop(DnDConstants.ACTION_COPY);
+
+            try {
+                ev.getSource();
+                List<File> files = (List<File>) ev.getTransferable().getTransferData(DataFlavor.javaFileListFlavor);
+
+                //	Process the files, one at a time.
+                for (File theFile : files) {
+
+                    //	Is the file a real file (and not a directory)?
+                    if (theFile.isFile()) {
                         //  Is the file a PNG image file?
                         PNGImage mImage;
                         try {
                             mImage = new PNGImage(theFile);
-                            
+
                             //  We have a valid PNG image.
                             if (_pngPanel.updateMetaData(mImage)) {
                                 _pngPanel.setPNGImage(mImage);
                                 break;
                             }
-                            
+
                         } catch (Exception e) {
                             //  Not a properly formatted PNG image file so continue.
                         }
-					}
-				}
-				
-			} catch (Exception ex) {
-				ex.printStackTrace();
-			}
-			
-			ev.dropComplete(true);
-		}
-	}
+                    }
+                }
+
+            } catch (UnsupportedFlavorException ex) {
+                ex.printStackTrace();
+            } catch (IOException ex) {
+                ex.printStackTrace();
+            }
+
+            ev.dropComplete(true);
+        }
+    }
 	
     /**
-     * Sets the title for this frame to the specified string. Also notifies the main
-     * application class so that the "Windows" menu gets updated too.
+     * Sets the title for this frame to the specified string. Also notifies the
+     * main application class so that the "Windows" menu gets updated too.
      *
-     * @param title The title to be displayed in the frame's border. A null value is
-     * treated as an empty string, "".
-	*
+     * @param title The title to be displayed in the frame's border. A null
+     * value is treated as an empty string, "".
      */
     @Override
     public void setTitle(String title) {
@@ -291,20 +294,18 @@ public class MainWindow extends JFrame {
      * Layouts the contents of this main application window.
      *
      * @param theData The time line data being plotted.
-	*
      */
     private void layoutDisplay() throws NoSuchMethodException {
         ResourceBundle resBundle = app.getResourceBundle();
 
         // Layout the main application window's user interface.
-
         //  Create a center topPanel that shows the equation text, the rendered equation, and a palette of options.
         JPanel centerPanel = new JPanel(new SpringLayout());
         centerPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createEmptyBorder(5,10,5,10),
+                BorderFactory.createEmptyBorder(5, 10, 5, 10),
                 BorderFactory.createEtchedBorder())
-                );
-        
+        );
+
         //  A palette with a lot of options.
         JTabbedPane palette = new JTabbedPane(JTabbedPane.TOP);
         palette.setFont(new java.awt.Font("SansSerif", 0, 10));
@@ -317,12 +318,12 @@ public class MainWindow extends JFrame {
         palette.add(resBundle.getString("miscPaletteLabel"), createMiscPalette());
         palette.add(resBundle.getString("functionsPaletteLabel"), createFunctionsPalette());
         palette.add(resBundle.getString("accentsPaletteLabel"), createAccentsPalette());
-        
+
         //  The editor pane.
         JScrollPane editorScrollPane = new JScrollPane(_latexEditorPane);
         editorScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         editorScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
-        
+
         //  A split pane with the editor on top and the rendering on the bottom.
         JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, true, editorScrollPane, _pngPanel);
         splitPane.setDividerLocation(0.5);
@@ -330,30 +331,30 @@ public class MainWindow extends JFrame {
 
         //	Configure the spring layout for the topPanel.
         SpringUtilities.makeCompactGrid(centerPanel, 2, 1, 0, 0, 5, 5);
-            
+
         //	Create a button panel at the bottom.
         Box bottomBtnPanel = Box.createHorizontalBox();
         bottomBtnPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
-        
+
         //  Create a font size combo-box
         Box comboBox = Box.createHorizontalBox();
         bottomBtnPanel.add(comboBox);
         comboBox.add(new JLabel(resBundle.getString("fontSizeLabel")));
-        Integer[] fontSizes = { 5, 9, 10, 11, 12, 13, 14, 18, 24, 36, 48, 64, 72, 96, 144, 288 };
+        Integer[] fontSizes = {5, 9, 10, 11, 12, 13, 14, 18, 24, 36, 48, 64, 72, 96, 144, 288};
         _fontSizeList = new JComboBox(fontSizes);
         updateFontPointSizeDisplay();
-        _fontSizeList.setMaximumSize( _fontSizeList.getPreferredSize() );
-        
+        _fontSizeList.setMaximumSize(_fontSizeList.getPreferredSize());
+
         //  Change the point size preferences if the user changes the selection.
         _fontSizeList.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                JComboBox cb = (JComboBox)e.getSource();
-                int ptSize = (Integer)cb.getSelectedItem();
+                JComboBox cb = (JComboBox) e.getSource();
+                int ptSize = (Integer) cb.getSelectedItem();
                 prefs.setPointSize(ptSize);
             }
         });
-        
+
         //  Change the combo-box display if the preferences are changed elsewhere.
         prefs.addPropertyChangeListener(new java.beans.PropertyChangeListener() {
             @Override
@@ -363,7 +364,7 @@ public class MainWindow extends JFrame {
                 }
             }
         });
-        
+
         comboBox.add(_fontSizeList);
         comboBox.add(new JLabel(resBundle.getString("fontSizeUnit")));
         comboBox.add(Box.createGlue());
@@ -385,22 +386,24 @@ public class MainWindow extends JFrame {
     }
 
     /**
-     * Method that updates the font point size combo-box to display
-     * the currently stored point size.
+     * Method that updates the font point size combo-box to display the
+     * currently stored point size.
      */
     private void updateFontPointSizeDisplay() {
         int ptSize = prefs.getPointSize();
-        if (ptSize == (Integer)_fontSizeList.getSelectedItem())  return; //  Already selected.
+        if (ptSize == (Integer) _fontSizeList.getSelectedItem()) {
+            return; //  Already selected.
+        }
         int numSizes = _fontSizeList.getItemCount();
-        for (int i=0; i < numSizes; ++i) {
-            int item = (Integer)_fontSizeList.getItemAt(i);
+        for (int i = 0; i < numSizes; ++i) {
+            int item = (Integer) _fontSizeList.getItemAt(i);
             if (item == ptSize) {
                 _fontSizeList.setSelectedItem(item);
                 break;
             }
         }
     }
-    
+
     /**
      * Method that creates a palette of options for common equation elements.
      */
@@ -555,9 +558,9 @@ public class MainWindow extends JFrame {
         
         //	Configure the spring layout for the topPanel.
         SpringUtilities.makeCompactGrid(topPanel, 3, 15, 0, 0, 2, 2);
-        
+
         panel.add(Box.createGlue());
-        
+
         Box botPanel = Box.createHorizontalBox();
         panel.add(botPanel);
         botPanel.add(Box.createGlue());
@@ -565,11 +568,11 @@ public class MainWindow extends JFrame {
                 resBundle.getString("calligraphicToolTipText"), null, 9);
         btn.setFont(new java.awt.Font("SansSerif", 0, 10));
         btn.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createEmptyBorder(2,2,2,2),
-            BorderFactory.createRaisedBevelBorder()));
+                BorderFactory.createEmptyBorder(2, 2, 2, 2),
+                BorderFactory.createRaisedBevelBorder()));
         botPanel.add(btn);
         botPanel.add(Box.createGlue());
-        
+
         Box output = Box.createHorizontalBox();
         output.setOpaque(true);
         output.add(panel);
@@ -962,14 +965,13 @@ public class MainWindow extends JFrame {
     }
     
     /**
-     * Method that returns an empty component that can be a place holder
-     * for a missing button in a button palette panel.
+     * Method that returns an empty component that can be a place holder for a
+     * missing button in a button palette panel.
      */
     private static Component createButtonPlaceHolder() {
-        return Box.createRigidArea(new Dimension(20,23));
+        return Box.createRigidArea(new Dimension(20, 23));
     }
-    
-    
+
     /**
      * Initializes the menus associated with this window.
      */
@@ -1001,7 +1003,7 @@ public class MainWindow extends JFrame {
         menuStrings.add(item);
 
         menuStrings.add(new String[3]);	//	Blank line
-        
+
         item = new String[3];
         item[0] = resBundle.getString("saveItemText");
         item[1] = null;
@@ -1110,12 +1112,11 @@ public class MainWindow extends JFrame {
 
         menu = AppUtilities.buildMenu(this, resBundle.getString("runMenuText"), menuStrings);
         menuBar.add(menu);
-        
+
         //  Add an accelerator to the Run LaTeX command.
         JMenuItem menuItem = menu.getItem(0);
         menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
-        
-        
+
         //  Create a Window's menu.
         menu = guiApp.newWindowsMenu(resBundle.getString("windowsMenuText"));
         menuBar.add(menu);
@@ -1137,18 +1138,21 @@ public class MainWindow extends JFrame {
     }
 
     /**
-     * Handle the user choosing the "New..." from the File menu. Creates a new, blank,
-     * document window.
-	*
+     * Handle the user choosing the "New..." from the File menu. Creates a new,
+     * blank, document window.
+     *
+     * @param event The event that caused this method to be called.
+     * @return A new MainWindow instance.
      */
     public MainWindow handleNew(ActionEvent event) {
         return (MainWindow) (app.getGUIApplication().handleNew(event));
     }
 
     /**
-     * Handle the user choosing "Close" from the File menu. This implementation dispatches
-     * a "Window Closing" event to this window.
-	*
+     * Handle the user choosing "Close" from the File menu. This implementation
+     * dispatches a "Window Closing" event to this window.
+     *
+     * @param event The event that caused this method to be called.
      */
     public void handleClose(ActionEvent event) {
         this.dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING));
@@ -1164,10 +1168,9 @@ public class MainWindow extends JFrame {
     }
 
     /**
-     * Method called by the quit listener when the application has been asked to quit.
-     * Returns true if the quit should be canceled, or false if continuing with quitting
-     * the application is fine.
-	*
+     * Method called by the quit listener when the application has been asked to
+     * quit. Returns true if the quit should be canceled, or false if continuing
+     * with quitting the application is fine.
      */
     private boolean handleQuit() {
         return false;
@@ -1179,35 +1182,38 @@ public class MainWindow extends JFrame {
      * @param event The action event that caused this method to be called.
      */
     public void handleTypeset(ActionEvent event) {
-        
+
         final String input = _latexEditorPane.getText();
-        
+
         if (input == null || "".equals(input.trim())) {
             return;
         }
-        
+
         // Use a SwingWorker to run the native latex and dvipng processes.
         SwingWorker worker = new SwingWorker<PNGImage, Object>() {
             PNGImage pngImage;
             Exception exception;
-            
+
             @Override
             public PNGImage doInBackground() {
                 try {
                     pngImage = _nativeRuntime.exec(input);
-                } catch (Exception ex) {
+                } catch (IOException ex) {
+                    // defer errorDialog popup to the event dispatching thread
+                    exception = ex;
+                } catch (InterruptedException ex) {
                     // defer errorDialog popup to the event dispatching thread
                     exception = ex;
                 }
                 return pngImage;
             }
-            
+
             @Override
             protected void done() {
                 ResourceBundle resBundle = app.getResourceBundle();
                 if (exception != null) {
                     AppUtilities.showException(null, resBundle.getString("latexRunErrorTitle"), "", exception);
-                    
+
                 } else if (pngImage != null) {
                     String currentEquation = _latexEditorPane.getText();
                     try {
@@ -1216,15 +1222,15 @@ public class MainWindow extends JFrame {
                         pngImage.setDvipngOptions(prefs.getDviPngOptions());
                         pngImage.setLatexEquation(currentEquation);
                         pngImage.setPointSize(prefs.getPointSize());
-                        
+
                         _pngPanel.setPNGImage(pngImage);
-                        
+
                     } catch (IOException ex) {
-                        JOptionPane.showMessageDialog(MainWindow.this, ex.getMessage(), 
-						resBundle.getString("setPNGFailedErrorTitle"), JOptionPane.ERROR_MESSAGE);
+                        JOptionPane.showMessageDialog(MainWindow.this, ex.getMessage(),
+                                resBundle.getString("setPNGFailedErrorTitle"), JOptionPane.ERROR_MESSAGE);
                     }
                 }
-                
+
             }
         };
         worker.execute();
@@ -1232,63 +1238,73 @@ public class MainWindow extends JFrame {
 
     /**
      * Handles the user choosing "Save As..." from the File menu.
+     *
+     * @param event The event that caused this method to be called.
      */
     public void handleSaveAs(ActionEvent event) {
         PNGImage pngImage = _pngPanel.getPNGImage();
-        if (pngImage == null)    return;
-        
+        if (pngImage == null) {
+            return;
+        }
+
         ResourceBundle resBundle = app.getResourceBundle();
-        
+
         //  Get the file name filter to use.
         FilenameFilter filter = app.getGUIApplication().getFilenameFilter();
-        
+
         //	Build the directory and filename to prompt the user with.
         String dir = app.getPreferences().getLastPath();
         String fileName = resBundle.getString("defaultFileName");
-        
+
         //	Ask the user to select a file for saving.
         String msg = MessageFormat.format(resBundle.getString("fileSaveDialogMsg"), "PNG");
         File chosenFile = AppUtilities.selectFile4Save(this, msg,
-                                dir, fileName, filter, ".png",
-                                resBundle.getString("fileExistsMsgFmt"), resBundle.getString("warningTitle") );
-        if (chosenFile == null) return;
-        
-        if (chosenFile.exists() && !chosenFile.canWrite()) {
-            JOptionPane.showMessageDialog( this,
-                        resBundle.getString("canNotWrite2File"),
-                        resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE );
+                dir, fileName, filter, ".png",
+                resBundle.getString("fileExistsMsgFmt"), resBundle.getString("warningTitle"));
+        if (chosenFile == null) {
             return;
         }
-        
+
+        if (chosenFile.exists() && !chosenFile.canWrite()) {
+            JOptionPane.showMessageDialog(this,
+                    resBundle.getString("canNotWrite2File"),
+                    resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
         //  Write out the PNG image.
         try {
             pngImage.writeTo(chosenFile);
-            
+
         } catch (IOException e) {
-            JOptionPane.showMessageDialog( this, e.toString(), resBundle.getString("ioErrorTitle"),
-					JOptionPane.ERROR_MESSAGE );
+            JOptionPane.showMessageDialog(this, e.toString(), resBundle.getString("ioErrorTitle"),
+                    JOptionPane.ERROR_MESSAGE);
         }
-        
+
     }
-    
+
     /**
      * Handles the user choosing "Open..." from the File menu.
+     *
+     * @param event The event that caused this method to be called.
      */
     public void handleOpen(ActionEvent event) {
         ResourceBundle resBundle = app.getResourceBundle();
-        
+
         //  Get the file name filter to use.
         FilenameFilter filter = app.getGUIApplication().getFilenameFilter();
-        
+
         //	Build the directory and filename to prompt the user with.
         String dir = app.getPreferences().getLastPath();
-		File file = AppUtilities.selectFile(this, FileDialog.LOAD, resBundle.getString("fileDialogLoad"),
-											   dir, null, filter);
-		if (file == null)	return;
-        
+        File file = AppUtilities.selectFile(this, FileDialog.LOAD, resBundle.getString("fileDialogLoad"),
+                dir, null, filter);
+        if (file == null) {
+            return;
+        }
+
         //  Read in the PNG file's meta-data.
         boolean res = _pngMetaDataHandler.updateMetaData(file);
-        
+
     }
-    
+
 }
