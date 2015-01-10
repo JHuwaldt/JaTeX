@@ -38,6 +38,7 @@ rm -rf $DEST_DIR &>/dev/null
 svn export file:///Users/jhuwaldt/Programming/Repositories/JaTeX/trunk/ $DEST_DIR
 rm -rf $DEST_DIR/art
 rm -rf $DEST_DIR/nbproject
+rm $DEST_DIR/nbbuild.xml
 mkdir $DEST_DIR/dist
 cp dist/JaTeX.jar $DEST_DIR/dist/.
 cp -r dist/JaTeX.app $DEST_DIR/dist/.
