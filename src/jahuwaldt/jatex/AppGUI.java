@@ -88,6 +88,7 @@ public class AppGUI extends MDIApplication {
      * Handle the user choosing the "New..." from the File menu. Creates and
      * returns a reference to a new document window.
      * 
+     * @param event The event that caused this method to be called.
      * @return A new instance of this application's main window.
      */
     @Override
