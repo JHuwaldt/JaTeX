@@ -26,10 +26,52 @@ import java.util.zip.GZIPOutputStream;
  * 
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
- * @author Joseph A. Huwaldt	Date: November 27, 2009
- * @version April 25, 2014
+ * @author Joseph A. Huwaldt,	Date: November 27, 2009
+ * @version September 4, 2015
  */
 public class FileUtils {
+
+    /**
+     * A list of characters that are illegal on some of the file systems supported by this
+     * program. The characters in this list include:
+     * \n,\r,\t,\0,\f,',?,*,<,>,|,",:,~,@,!,#,[,],=,+,;, and ','.
+     */
+    private static final char[] ILLEGAL_CHARACTERS
+            = {'\n', '\r', '\t', '\0', '\f', '`', '?', '*', '<', '>', '|', '\"', ':', '~', '@', '!', '#',
+                '[', ']', '=', '+', ';', ','};
+
+    /**
+     * Replace any potentially illegal characters from a file name with '_'.
+     *
+     * @param name The file name to be cleaned of potentially illegal characters.
+     * @return The input file name with potentially illegal characters replaced with "_".
+     */
+    public static String cleanFileName(String name) {
+        if (name == null || name.length() == 0)
+            return name;
+        for (char c : ILLEGAL_CHARACTERS) {
+            name = name.replace(c, '_');
+        }
+        return name;
+    }
+
+    /**
+     * Returns true if the supplied file name contains characters that are illegal on some
+     * file systems.
+     *
+     * @param name The file name to be checked for potentially illegal characters.
+     * @return true if the file name contains potentially illegal characters, false if it
+     * is safe.
+     */
+    public static boolean hasIllegalChars(String name) {
+        if (name == null || name.length() == 0)
+            return false;
+        for (char c : ILLEGAL_CHARACTERS) {
+            if (name.indexOf(c) >= 0)
+                return true;
+        }
+        return false;
+    }
 
     /**
      * Return the file name of the specified file without the extension.
@@ -90,6 +132,8 @@ public class FileUtils {
      *
      * @param src The source file.
      * @param dst The destination file to copy the source file to.
+     * @throws java.io.IOException if there is any problem reading from or writing to
+     * the files.
      */
     public static void copy(File src, File dst) throws IOException {
 
@@ -118,6 +162,8 @@ public class FileUtils {
      *
      * @param in The source input stream.
      * @param out The destination output stream.
+     * @throws java.io.IOException if there is any problem reading from or writing to
+     * the streams.
      */
     public static void copy(InputStream in, OutputStream out) throws IOException {
         byte[] buf = new byte[1024];
@@ -137,6 +183,7 @@ public class FileUtils {
      *      same location as "dst" or it may be left unchanged. Either way, barring an
      *      exception, the file will no longer exist at the input src path location.
      * @param dst The destination path to rename the source file to.
+     * @throws java.io.IOException if there is any problem renaming the file.
      */
     public static void rename(File src, File dst) throws IOException {
         if (!src.exists())
@@ -191,6 +238,7 @@ public class FileUtils {
      *
      * @param file The file to be read in.
      * @return A list of String objects, one for each line in the specified file.
+     * @throws java.io.IOException if there is any problem reading from the file.
      */
     public static List<String> readlines(File file) throws IOException {
         FileInputStream instream = new FileInputStream(file);
@@ -203,6 +251,7 @@ public class FileUtils {
      *
      * @param instream The input stream to be read in.
      * @return A list of String objects, one for each line in the specified input stream.
+     * @throws java.io.IOException if there is any problem reading from the stream.
      */
     public static List<String> readlines(InputStream instream) throws IOException {
         List<String> output = new ArrayList<String>();
@@ -219,7 +268,8 @@ public class FileUtils {
             } while (aLine != null);
 
         } finally {
-            reader.close();
+            if (reader != null)
+                reader.close();
         }
 
         return output;
@@ -273,6 +323,7 @@ public class FileUtils {
      *
      * @param file The file to be read into a new ByteBuffer.
      * @return The buffer containing the contents of the specified file.
+     * @throws java.io.IOException if there is any problem reading from the file.
      */
     public static byte[] file2Buffer(File file) throws IOException {
 
@@ -295,6 +346,7 @@ public class FileUtils {
      * @param buffer The buffer to be written to the file.
      * @param file The file to write the buffer to (it's existing contents will be
      * overwritten).
+     * @throws java.io.IOException if there is any problem writing to the file.
      */
     public static void buffer2File(byte[] buffer, File file) throws IOException {
 
@@ -309,6 +361,7 @@ public class FileUtils {
      *
      * @param file The file to be read into a new ByteBuffer.
      * @return The ByteBuffer containing the contents of the specified file.
+     * @throws java.io.IOException if there is any problem reading from the file.
      */
     public static ByteBuffer file2ByteBuffer(File file) throws IOException {
 
@@ -328,24 +381,25 @@ public class FileUtils {
     }
 
     /**
-     * Write the entire contents of a ByteBuffer to the specified file.
+     * Write the contents of a ByteBuffer, from the beginning up to the current position, 
+     * to the specified file.
      *
      * @param buffer The buffer to be written to the file.
      * @param file The file to write the buffer to (it's existing contents will be overwritten).
+     * @throws java.io.IOException if there is any problem writing the byte buffer to the
+     * file.
      */
     public static void byteBuffer2File(ByteBuffer buffer, File file) throws IOException {
-        byte[] mybytearray;
-        if (buffer.hasArray())
-            mybytearray = buffer.array();
-        else {
-            mybytearray = new byte[buffer.capacity()];
-            buffer.position(0);
-            buffer.get(mybytearray);
-        }
+        int pos = buffer.position();
+        buffer.flip();
+        byte[] mybytearray = new byte[buffer.limit()];
+        buffer.get(mybytearray);
 
         FileOutputStream fos = new FileOutputStream(file);
         fos.write(mybytearray);
         fos.close();
+        
+        buffer.position(pos);
     }
 
     /**
@@ -353,6 +407,8 @@ public class FileUtils {
      *
      * @param prefix The prefix string to be used in generating the file's name; must be
      *          at least three characters long.
+     * @return a reference to a temporary directory using the specified prefix.
+     * @throws java.io.IOException if there is any problem creating the temporary directory.
      */
     public static File createTempDirectory(String prefix) throws IOException {
 
@@ -369,6 +425,7 @@ public class FileUtils {
      *
      * @param path The directory to be deleted. If a plain file is passed in rather than a
      *          directory, it is simply deleted.
+     * @return true if the directory and it's contents were successfully deleted.
      */
     public static boolean deleteDirectory(File path) {
         if (path.exists() && path.isDirectory()) {
@@ -387,6 +444,10 @@ public class FileUtils {
      * Returns <code>true</code> if and only if the two File objects refer to the same
      * file in the file system.
      *
+     * @param f1  The first file to check.
+     * @param f2  The 2nd file to check with the 1st one.
+     * @return true if and only if the two File objects refer to the same file in the file
+     * system.
      * @throws IOException If an I/O error occurs, which is possible because the
      *      construction of the canonical pathname may require file system queries.
      */
@@ -401,6 +462,8 @@ public class FileUtils {
      * @param src The source file to be compressed.
      * @param dst The destination file to compress the source file to. This may be
      * identical to the source location if the change is to be made in place.
+     * @throws java.io.IOException if there is any problem reading from or writing to the
+     * files.
      */
     public static void gzip(File src, File dst) throws IOException {
 
@@ -434,12 +497,45 @@ public class FileUtils {
     }
 
     /**
+     * Copy a file to the specified destination directory while GZIP compressing
+     * the file.  The original file is not modified. The file in the output
+     * directory will have the same name as the source file, but with ".gz" appended.
+     *
+     * @param src The source file to be compressed.
+     * @param destDir The directory to copy the compressed file into.
+     * @throws java.io.IOException if there is any problem reading from or writing to the
+     * files.
+     */
+    public static void copyAndGzip(File src, File destDir) throws IOException {
+        
+        File dst = new File(destDir, src.getName() + ".gz");
+
+        InputStream in = null;
+        OutputStream out = null;
+        try {
+
+            in = new FileInputStream(src);
+            out = new FileOutputStream(dst);
+            gzip(in, out);
+
+        } finally {
+            if (in != null)
+                in.close();
+            if (out != null)
+                out.close();
+        }
+        
+    }
+    
+    /**
      * Un-GZIP the compressed src file writing the uncompressed data to the destination
      * file. The source & destination files may be identical.
      *
      * @param src The GZIP compressed source file to be de-compressed.
      * @param dst The destination file to uncompress the source file to. This may be
      * identical to the source location if the change is to be made in place.
+     * @throws java.io.IOException if there is any problem reading from or writing to the
+     * files.
      */
     public static void ungzip(File src, File dst) throws IOException {
 
@@ -473,11 +569,50 @@ public class FileUtils {
     }
 
     /**
+     * Copy a file to the specified destination directory while decompressing the GZIP
+     * file.  The source file is not modified.  A new file is created in the destination
+     * directory that has the same name as the source file, but without the ".gz" extension
+     * (if there is one).
+     *
+     * @param src The source file GZIP file.
+     * @param destDir The directory to copy the uncompressed file into.
+     * @throws java.io.IOException if there is any problem reading from or writing to
+     * the files.
+     */
+    public static void copyAndUngzip(File src, File destDir) throws IOException {
+
+        String name = src.getName();
+        File dst;
+        if (name.endsWith(".gz")) {
+            int len = name.length();
+            dst = new File(destDir, src.getName().substring(0, len-3));
+        } else
+            dst = new File(destDir, name);
+        
+        InputStream in = null;
+        OutputStream out = null;
+        try {
+
+            in = new FileInputStream(src);
+            out = new FileOutputStream(dst);
+            ungzip(in, out);
+
+        } finally {
+            if (in != null)
+                in.close();
+            if (out != null)
+                out.close();
+        }
+    }
+    
+    /**
      * GZIP compress the input stream and write it to the output stream.
      *
      * @param in The source input stream.
      * @param out The destination output stream where GZIP compressed data is to be
      * written.
+     * @throws java.io.IOException if there is any problem reading from or writing to the
+     * streams.
      */
     public static void gzip(InputStream in, OutputStream out) throws IOException {
         GZIPOutputStream gzipOut = new GZIPOutputStream(out);
@@ -491,6 +626,8 @@ public class FileUtils {
      *
      * @param in The source input stream pointing to GZIP compressed data.
      * @param out The destination output stream where uncompressed data is to be written.
+     * @throws java.io.IOException if there is any problem reading from or writing to the
+     * streams.
      */
     public static void ungzip(InputStream in, OutputStream out) throws IOException {
         GZIPInputStream gzipIn = new GZIPInputStream(in);
@@ -498,11 +635,12 @@ public class FileUtils {
     }
 
     /**
-     * Returns
-     * <code>true</code> if the specified input file is pointing at a GZIP compressed data
-     * set.
+     * Returns <code>true</code> if the specified input file is pointing at a GZIP
+     * compressed data set.
      *
-     * @param in The input file to be tested.
+     * @param file The input file to be tested.
+     * @return true if the specified input file is pointing at a GZIP compressed data set.
+     * @throws java.io.IOException if there is a problem reading from the specified file.
      */
     public static boolean isGZIPCompressed(File file) throws IOException {
         BufferedInputStream is = null;
@@ -518,11 +656,12 @@ public class FileUtils {
     }
 
     /**
-     * Returns
-     * <code>true</code> if the specified input stream is pointing at a GZIP compressed
+     * Returns <code>true</code> if the specified input stream is pointing at a GZIP compressed
      * data set.
      *
      * @param in The input stream to be tested.
+     * @return true if the specified input stream is pointing at a GZIP compressed data set.
+     * @throws java.io.IOException if there is a problem reading from the input stream.
      */
     public static boolean isGZIPCompressed(BufferedInputStream in) throws IOException {
         byte[] signature = new byte[2];
@@ -535,13 +674,13 @@ public class FileUtils {
     }
 
     /**
-     * Returns
-     * <code>true</code> if the specified array of bytes represent a GZIP compressed data
-     * set.
+     * Returns <code>true</code> if the specified array of bytes represent a GZIP
+     * compressed data set.
      *
      * @param bytes the array of bytes to be tested.
+     * @return true if the specified array of bytes represent a GZIP compressed data set.
      */
-    public static boolean isGZIPCompressed(byte[] bytes) throws IOException {
+    public static boolean isGZIPCompressed(byte[] bytes) {
         if ((bytes == null) || (bytes.length < 2)) {
             return false;
 
