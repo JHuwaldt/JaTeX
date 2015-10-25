@@ -25,13 +25,8 @@
 package jahuwaldt.jatex;
     
 import jahuwaldt.io.FileUtils;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import jahuwaldt.swing.MDIApplication;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -42,8 +37,9 @@ import java.util.ResourceBundle;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version March 30, 2014
+ * @version October 19, 2015
  */
+@SuppressWarnings("StaticNonFinalUsedInInitialization")
 public class RunLatex {
 
     private static File tmpDir = new File(System.getProperty("java.io.tmpdir"));
@@ -53,9 +49,9 @@ public class RunLatex {
         try {
             tmpDir = FileUtils.createTempDirectory("JaTeX");
             tmpDir.deleteOnExit();
-        } catch (IOException e) { }
+        } catch (IOException ignore) { }
     }
-    private final ResourceBundle resBundle;
+    private final ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
     private final AppPreferences preferences;
     private final ProcessBuilder processBuilder;
     private InputHandler inputHandler;
@@ -63,8 +59,7 @@ public class RunLatex {
     /**
      * Creates a new instance of RunLatex
      */
-    public RunLatex(ResourceBundle resBundle, AppPreferences preferences) {
-        this.resBundle = resBundle;
+    public RunLatex(AppPreferences preferences) {
         this.preferences = preferences;
         this.processBuilder = new ProcessBuilder();
     }

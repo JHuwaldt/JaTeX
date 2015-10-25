@@ -21,11 +21,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-
 package jahuwaldt.jatex;
 
 import jahuwaldt.jatex.latexeditor.LatexEditorPane;
 import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.MDIApplication;
+import java.awt.Window;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -38,38 +39,35 @@ import javax.swing.JOptionPane;
  * Handle the updating of meta data on PNGImage objects created from file open menu or
  * drag-and-drop.
  *
- * <p>  Modified by:  Joseph A. Huwaldt  </p>
+ * <p> Modified by: Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version January 9, 2015
+ * @version October 19, 2015
  */
 public class PNGMetaDataHandler {
 
-    private final MainWindow parent;
     private final AppPreferences prefs;
     private final PNGPanel pngPanel;
     private final LatexEditorPane latexEditorPane;
 
     /**
      * Creates a new instance of PNGMetaDataHandler.
-     * 
-     * @param parent The application window that is the parent of this handler.
-     * @param pngPanel The PNGPanel that contains the PNG image this meta-data
-     * handler is associated with.
+     *
+     * @param pngPanel        The PNGPanel that contains the PNG image this meta-data
+     *                        handler is associated with.
      * @param latexEditorPane The LatexEditorPane where the equation is being edited.
-     * @param prefs The preferences for this application.
+     * @param prefs           The preferences for this application.
      */
-    public PNGMetaDataHandler(MainWindow parent, PNGPanel pngPanel, LatexEditorPane latexEditorPane, AppPreferences prefs) {
-        this.parent = parent;
+    public PNGMetaDataHandler(PNGPanel pngPanel, LatexEditorPane latexEditorPane, AppPreferences prefs) {
         this.pngPanel = pngPanel;
         this.latexEditorPane = latexEditorPane;
         this.prefs = prefs;
     }
 
     /**
-     * Update the preferences and current equation in this application based on
-     * the meta data found in the specified PNG image file.
-     * 
+     * Update the preferences and current equation in this application based on the meta
+     * data found in the specified PNG image file.
+     *
      * @param file The PNG image file to have the meta data read in from.
      * @return Returns true if everything worked and false if the meta data was not read.
      */
@@ -79,12 +77,16 @@ public class PNGMetaDataHandler {
         try {
             PNGImage pngImage = new PNGImage(file);
             res = updateMetaData(pngImage);
+            
         } catch (FileNotFoundException ex) {
-            ResourceBundle resBundle = parent.app.getResourceBundle();
-            JOptionPane.showMessageDialog(parent, MessageFormat.format(resBundle.getString("fileNotFoundMsg"),file.getPath()),
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+            Window parent = MDIApplication.getInstance().getTopWindow();
+            JOptionPane.showMessageDialog(parent, MessageFormat.format(
+                    resBundle.getString("fileNotFoundMsg"), file.getPath()),
                     resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
         } catch (IOException ioex) {
-            ResourceBundle resBundle = parent.app.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+            Window parent = MDIApplication.getInstance().getTopWindow();
             AppUtilities.showException(parent, resBundle.getString("unexpectedTitle"),
                     resBundle.getString("unexpectedMsg"), ioex);
         }
@@ -93,9 +95,9 @@ public class PNGMetaDataHandler {
     }
 
     /**
-     * Update the preferences and current equation in this application based on
-     * the meta data found in the specified PNGImage object.
-     * 
+     * Update the preferences and current equation in this application based on the meta
+     * data found in the specified PNGImage object.
+     *
      * @param pngImage The PNGImage object to pull the meta data from.
      * @return Returns true if everything worked and false if the meta data was not read.
      */
@@ -114,11 +116,13 @@ public class PNGMetaDataHandler {
             res = true;
 
         } catch (IIOException iioex) {
-            ResourceBundle resBundle = parent.app.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+            Window parent = MDIApplication.getInstance().getTopWindow();
             JOptionPane.showMessageDialog(parent, resBundle.getString("unrecognizedImgFormatMsg"),
-                   resBundle.getString("unrecognizedImgFormatTitle"), JOptionPane.ERROR_MESSAGE);
+                    resBundle.getString("unrecognizedImgFormatTitle"), JOptionPane.ERROR_MESSAGE);
         } catch (IOException ioex) {
-            ResourceBundle resBundle = parent.app.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+            Window parent = MDIApplication.getInstance().getTopWindow();
             AppUtilities.showException(parent, resBundle.getString("ioErrorTitle"),
                     resBundle.getString("unexpectedMsg"), ioex);
         }

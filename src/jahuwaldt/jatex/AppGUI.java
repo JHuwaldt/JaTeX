@@ -4,7 +4,6 @@ import com.centerkey.utils.BareBonesBrowserLaunch;
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.MainApp;
 import java.awt.Frame;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -13,11 +12,7 @@ import java.io.InputStreamReader;
 import java.io.StringWriter;
 import java.net.URL;
 import java.util.ResourceBundle;
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.UIManager;
+import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
 import net.roydesign.app.AboutJMenuItem;
@@ -30,29 +25,23 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * 
  * <p> Modified by: Joseph A. Huwaldt   </p>
  * 
- * @author Joseph A. Huwaldt Date: May 10, 2013
- * @version January 9, 2015
+ * @author Joseph A. Huwaldt, Date: May 10, 2013
+ * @version October 19, 2015
  */
 public class AppGUI extends MDIApplication {
-
-    //	Reference to the main application object for this program.
-    private final MainApp app;
 
     /**
      * Constructor for our application that displays the GUI.
      * 
      * @param resBundle The resource bundle for this application.
-     * @param application A reference to this applications MainApp instance.
      * @throws java.lang.Exception if anything can not be set up correctly.
      */
-    public AppGUI(ResourceBundle resBundle, MainApp application) throws Exception {
-
-        this.app = application;
+    public AppGUI(ResourceBundle resBundle) throws Exception {
 
         // Set the system look and feel to hide that hideous Java LAF.
         AppUtilities.setSystemLAF();
 
-	    // MacOS X users like the menu bar to be at the top of the screen.
+        // MacOS X users like the menu bar to be at the top of the screen.
         // This does nothing on non-MacOS platforms.
         System.setProperty("apple.laf.useScreenMenuBar", "true");
         
@@ -76,7 +65,7 @@ public class AppGUI extends MDIApplication {
         //  Create the menu bar.
         JMenuBar menuBar = createMenuBar();
 
-	// Add the menu bar to this application.
+        // Add the menu bar to this application.
         //  Cause the application to stay open when the last window is closed under MacOS.
         //  When the last window is closed, a menu bar will remain for the application with no
         //  window open.  This is standard MacOS behavior and will do nothing on other platforms.
@@ -97,7 +86,11 @@ public class AppGUI extends MDIApplication {
 
         try {
             // Create an instance of an application window to get the program rolling.
-            window = new MainWindow(app);
+            ResourceBundle resBundle = getResourceBundle();
+            String title = resBundle.getString("appName") + ", "
+                + resBundle.getString("version") + " "
+                + resBundle.getString("appVersion");
+            window = new MainWindow(title);
             window.setVisible(true);
             this.addWindow(window);
 
@@ -218,7 +211,7 @@ public class AppGUI extends MDIApplication {
         menuStrings[row][1] = resBundle.getString("openItemKey");
         menuStrings[row][2] = null;
         ++row;
-        ++row;	//	Blank line
+        ++row;  //  Blank line
         menuStrings[row][0] = resBundle.getString("closeItemText");
         menuStrings[row][1] = resBundle.getString("closeItemKey");
         menuStrings[row][2] = "handleClose";
@@ -258,7 +251,7 @@ public class AppGUI extends MDIApplication {
         menuStrings[row][1] = null;
         menuStrings[row][2] = null;
         ++row;
-        ++row;	//	Blank line.
+        ++row;  //  Blank line.
         menuStrings[row][0] = resBundle.getString("cutItemText");
         menuStrings[row][1] = resBundle.getString("cutItemKey");
         menuStrings[row][2] = null;
@@ -279,7 +272,7 @@ public class AppGUI extends MDIApplication {
         preferences.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                app.getPreferences().showPreferenceDialog();
+                MDIApplication.getInstance().getPreferences().showPreferenceDialog();
             }
         });
         if (!PreferencesJMenuItem.isAutomaticallyPresent()) {
@@ -287,16 +280,16 @@ public class AppGUI extends MDIApplication {
             menu.add(preferences);
         }
 
-        //	Create an about menu item.
+        //  Create an about menu item.
         AboutJMenuItem about = createAboutMenuItem();
 
-        //	Create a "Help" menu for non-MacOS platforms.
+        //  Create a "Help" menu for non-MacOS platforms.
         if (!AboutJMenuItem.isAutomaticallyPresent()) {
-            //	Create Help menu.
+            //  Create Help menu.
             menu = new JMenu(resBundle.getString("helpMenuText"));
             menuBar.add(menu);
 
-            //	Add the "About" item to the Help menu.
+            //  Add the "About" item to the Help menu.
             menu.add(about);
         }
 

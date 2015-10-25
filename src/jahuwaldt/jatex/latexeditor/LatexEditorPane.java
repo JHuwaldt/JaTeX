@@ -21,69 +21,32 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-
 package jahuwaldt.jatex.latexeditor;
 
-import jahuwaldt.jatex.latexeditor.symbolsmenu.AmsAccentMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.AmsArrowMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.AmsBinaryOperatorMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.AmsDelimiterMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.AmsHebrewMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.AmsMiscellaneousMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.AmsNegatedArrowMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.AmsNegatedRelationOneMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.AmsNegatedRelationTwoMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.AmsRelationOneMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.AmsRelationTwoMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.AmsSpecialMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.LatexAccentMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.LatexArrowMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.LatexBinaryOperatorMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.LatexConstructMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.LatexDelimiterMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.LatexGreekLowercaseMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.LatexGreekUppercaseMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.LatexLogLikeMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.LatexMiscellaneousMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.LatexPunctuationMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.LatexRelationMenu;
-import jahuwaldt.jatex.latexeditor.symbolsmenu.LatexVariableSizeMenu;
+import jahuwaldt.jatex.latexeditor.symbolsmenu.*;
+import jahuwaldt.swing.MDIApplication;
 import java.awt.Dimension;
 import java.awt.Toolkit;
-import java.awt.event.ActionEvent;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseListener;
+import java.awt.event.*;
 import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.swing.AbstractAction;
-import javax.swing.JEditorPane;
-import javax.swing.JMenu;
-import javax.swing.JMenuItem;
-import javax.swing.JPopupMenu;
-import javax.swing.KeyStroke;
+import javax.swing.*;
 import javax.swing.event.UndoableEditEvent;
 import javax.swing.event.UndoableEditListener;
 import javax.swing.undo.CannotRedoException;
 import javax.swing.undo.CannotUndoException;
 import javax.swing.undo.UndoManager;
 
-
 /**
  * A JEditorPane for editing LaTeX code.
- * 
- * <p>  Modified by:  Joseph A. Huwaldt  </p>
+ *
+ * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Jess Thrysoee, 2006
- * @version May 14, 2013
+ * @version October 19, 2015
  */
 public class LatexEditorPane extends JEditorPane {
-    /**
-     * The resource bundle for this class.
-     */
-    private final ResourceBundle resBundle;
 
     private static final Logger log = Logger.getLogger(LatexEditorPane.class.getName());
     // Listener for the edits on the current document.
@@ -97,8 +60,7 @@ public class LatexEditorPane extends JEditorPane {
     /**
      * Creates a new instance of LatexEditorPane
      */
-    public LatexEditorPane(ResourceBundle resBundle) {
-        this.resBundle = resBundle;
+    public LatexEditorPane() {
         setContentType("text/latex");
         setEditorKit(new LatexEditorKit());
 
@@ -106,13 +68,13 @@ public class LatexEditorPane extends JEditorPane {
         getDocument().addUndoableEditListener(undoHandler);
 
         setDragEnabled(true);
-                
+
         createActions();
         createPopupMenu();
         MouseListener popupListener = new PopupListener();
         addMouseListener(popupListener);
-        
-        setPreferredSize(new Dimension(350,100));
+
+        setPreferredSize(new Dimension(350, 100));
     }
 
     /**
@@ -154,9 +116,9 @@ public class LatexEditorPane extends JEditorPane {
     }
 
     private JMenu getSymbolMenu() {
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
         JMenu symbolMenu = new JMenu(resBundle.getString("insertSymbolLabel"));
-
 
         symbolMenu.add(new LatexGreekUppercaseMenu(this));
         symbolMenu.add(new LatexGreekLowercaseMenu(this));
@@ -217,7 +179,7 @@ public class LatexEditorPane extends JEditorPane {
 
     /**
      * Only insert text if it is different from the old text. This is done to prevent
-     * superflous undo events. Not a viable solution if the texts get large.
+     * superfluous undo events. Not a viable solution if the texts get large.
      */
     @Override
     public void setText(String t) {
@@ -242,7 +204,7 @@ public class LatexEditorPane extends JEditorPane {
     class UndoAction extends AbstractAction {
 
         public UndoAction() {
-            super(resBundle.getString("undoItemText"));
+            super(MDIApplication.getInstance().getResourceBundle().getString("undoItemText"));
             setEnabled(false);
         }
 
@@ -272,7 +234,7 @@ public class LatexEditorPane extends JEditorPane {
     class RedoAction extends AbstractAction {
 
         public RedoAction() {
-            super(resBundle.getString("redoItemText"));
+            super(MDIApplication.getInstance().getResourceBundle().getString("redoItemText"));
             setEnabled(false);
         }
 
@@ -317,6 +279,7 @@ public class LatexEditorPane extends JEditorPane {
      * Create Actions
      */
     private void createActions() {
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         undoAction = new UndoAction();
         getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_Z, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()), "Undo");
         getActionMap().put(resBundle.getString("undoItemText"), undoAction);
@@ -342,7 +305,7 @@ public class LatexEditorPane extends JEditorPane {
 
     public JMenuItem cutActionTo(JMenuItem menuItem) {
         menuItem.setAction(new LatexEditorKit.CutAction());
-        menuItem.setText(resBundle.getString("cutItemText"));
+        menuItem.setText(MDIApplication.getInstance().getResourceBundle().getString("cutItemText"));
         menuItem.setMnemonic(KeyEvent.VK_T);
         menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_X, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
         return menuItem;
@@ -350,7 +313,7 @@ public class LatexEditorPane extends JEditorPane {
 
     public JMenuItem copyActionTo(JMenuItem menuItem) {
         menuItem.setAction(new LatexEditorKit.CopyAction());
-        menuItem.setText(resBundle.getString("copyItemText"));
+        menuItem.setText(MDIApplication.getInstance().getResourceBundle().getString("copyItemText"));
         menuItem.setMnemonic(KeyEvent.VK_C);
         menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
         return menuItem;
@@ -358,7 +321,7 @@ public class LatexEditorPane extends JEditorPane {
 
     public JMenuItem pasteActionTo(JMenuItem menuItem) {
         menuItem.setAction(new LatexEditorKit.PasteAction());
-        menuItem.setText(resBundle.getString("pasteItemText"));
+        menuItem.setText(MDIApplication.getInstance().getResourceBundle().getString("pasteItemText"));
         menuItem.setMnemonic(KeyEvent.VK_P);
         menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
         return menuItem;

@@ -11,26 +11,24 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 import javax.swing.SwingUtilities;
 
-
 /**
  * Application to use LaTeX to parse a formula into an image file.
- * 
- * <p> Modified by: Joseph A. Huwaldt   </p>
- * 
- * @author Joseph A. Huwaldt Date: May 10, 2013
- * @version January 9, 2015
+ *
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ *
+ * @author Joseph A. Huwaldt, Date: May 10, 2013
+ * @version October 19, 2015
  */
 public class JaTeX implements MainApp {
 
     /**
-     * The resource bundle containing the string resources for this application.
-     * Resource bundles are useful for localizing applications. New localities
-     * (languages) can be added by adding properties files only -- no code
-     * modifications.
+     * The resource bundle containing the string resources for this application. Resource
+     * bundles are useful for localizing applications. New localities (languages) can be
+     * added by adding properties files only -- no code modifications.
      */
     public static final ResourceBundle RESBUNDLE = ResourceBundle.getBundle("appStrings", Locale.getDefault());
 
-    //	A reference to our GUI application instance.
+    //  A reference to our GUI application instance.
     private final MDIApplication guiApp;
 
     /**
@@ -71,19 +69,25 @@ public class JaTeX implements MainApp {
      */
     public JaTeX() throws Exception {
 
-        guiApp = new AppGUI(RESBUNDLE, this);
-
-        //	Load in the user preferences.
-        prefs = new AppPreferences(this);
+        //  Create the MDIApplication.
+        guiApp = new AppGUI(RESBUNDLE);
+        
+        //  Load in the user preferences.
+        prefs = new AppPreferences();
+        guiApp.setPreferences(prefs);
 
         // Check the configuration.
         boolean setPrefs = prefs.hasLatex();
 
         // Create an instance of an application window to get the program rolling.
-        Frame window = new MainWindow(this);
+        String title = RESBUNDLE.getString("appName") + ", "
+                + RESBUNDLE.getString("version") + " "
+                + RESBUNDLE.getString("appVersion");
+        Frame window = new MainWindow(title);
         window.setVisible(true);
+        guiApp.addWindow(window);
 
-        //	Display the preferences dialog if necessary.
+        //  Display the preferences dialog if necessary.
         if (setPrefs) {
             prefs.showPreferenceDialog();
         }
@@ -91,8 +95,8 @@ public class JaTeX implements MainApp {
 
     //-----------------------------------------------------------------------------------
     /**
-     * Returns the resource bundle stored with this application. If no resource
-     * bundle has been stored, then null is returned.
+     * Returns the resource bundle stored with this application. If no resource bundle has
+     * been stored, then null is returned.
      *
      * @return The resource bundle used by this program.
      */
@@ -102,7 +106,7 @@ public class JaTeX implements MainApp {
     }
 
     /**
-     * Return a reference to this program's GUI application or null if we are
+     * Return a reference to this program's GUI application or <code>null</code> if we are
      * running in batch mode.
      *
      * @return The GUI application instance used by this program.
