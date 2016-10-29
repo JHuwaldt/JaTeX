@@ -11,8 +11,8 @@ import java.beans.PropertyChangeSupport;
 import java.io.File;
 import java.io.IOException;
 import java.text.MessageFormat;
-import java.util.List;
 import java.util.*;
+import java.util.List;
 import java.util.prefs.Preferences;
 import javax.swing.*;
 
@@ -23,7 +23,7 @@ import javax.swing.*;
  * Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 10, 2013
- * @version October 19, 2015
+ * @version October 29, 2016
  */
 public class AppPreferences implements jahuwaldt.swing.Preferences {
 
@@ -430,16 +430,6 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
 
             //  Configure the spring layout for the panel.
             SpringUtilities.makeCompactGrid(panel, 1, 4, 0, 0, 5, 5);
-
-            // Define a window listener that handles closing the window.
-            this.addWindowListener(new WindowAdapter() {
-                @Override
-                public void windowClosing(WindowEvent e) {
-                    //  Hide the window.
-                    PrefsDialog.this.performEscapeAction(null);
-                }
-
-            });
 
             //  Have the text boxes listen for changes to their preferences.
             initPreferencesListener();
