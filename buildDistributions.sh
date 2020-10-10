@@ -43,7 +43,7 @@ mkdir $DEST_DIR/dist
 cp dist/JaTeX.jar $DEST_DIR/dist/.
 cp -r dist/JaTeX.app $DEST_DIR/dist/.
 mkdir $DEST_DIR/Third_Party
-cp ../MyJavaLib/JARs/MRJAdapter_1.0.8_Src.zip $DEST_DIR/Third_Party/.
+cp ../MyJavaLib/JARs/MRJAdapter_1.2_Dev.zip $DEST_DIR/Third_Party/.
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null
 zip -9 -r $DEST_FILE_PFX $DEST_FILE_PFX
