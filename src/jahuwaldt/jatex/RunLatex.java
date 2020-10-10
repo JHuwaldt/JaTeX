@@ -27,9 +27,7 @@ package jahuwaldt.jatex;
 import jahuwaldt.io.FileUtils;
 import jahuwaldt.swing.MDIApplication;
 import java.io.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.ResourceBundle;
+import java.util.*;
 
 /**
  * Execute Latex and dvipng on the equation latex file.
@@ -37,20 +35,25 @@ import java.util.ResourceBundle;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version October 19, 2015
+ * @version October 10, 2020
  */
 @SuppressWarnings("StaticNonFinalUsedInInitialization")
 public class RunLatex {
-
+    private static boolean DEBUG = false;   //  Setting to "true" causes temp files to not be deleted and output to stdout.
+    
     private static File tmpDir = new File(System.getProperty("java.io.tmpdir"));
     static {
-        // Woudld be better to have a directory in the system tmpdir that can be deleted
-        //  automatically when the program exits.
-        try {
-            tmpDir = FileUtils.createTempDirectory("JaTeX");
-            tmpDir.deleteOnExit();
-        } catch (IOException ignore) { }
+        // Would be better to have a directory in the system tmpdir that can be deleted
+        // automatically when the program exits.
+        if (!DEBUG) {
+            try {
+                tmpDir = FileUtils.createTempDirectory("JaTeX");
+                tmpDir.deleteOnExit();
+            } catch (IOException ignore) {
+            }
+        }
     }
+
     private final ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
     private final AppPreferences preferences;
     private final ProcessBuilder processBuilder;
@@ -58,10 +61,23 @@ public class RunLatex {
 
     /**
      * Creates a new instance of RunLatex
+     * 
+     * @param preferences A reference to the application preferences.
      */
     public RunLatex(AppPreferences preferences) {
         this.preferences = preferences;
         this.processBuilder = new ProcessBuilder();
+        
+        //  Make sure the path to the location of the latex tools is in the processBuilder search path.
+        String latexPath = new File(preferences.getLatexApplication()).getParent();
+        Map<String, String> env = this.processBuilder.environment();
+        String path = env.get("PATH");
+        if (Objects.nonNull(path)) {
+            if (!path.contains(latexPath)) {
+                path = path + File.pathSeparator + latexPath;
+                env.put("PATH", path);
+            }
+        }
     }
 
     /**
@@ -100,7 +116,8 @@ public class RunLatex {
                 throw new IOException(resBundle.getString("latexErrorPrefix") + " " + inputHandler.getText());
             }
         } finally {
-            deleteTempFiles(basePath);
+            if (!DEBUG)
+                deleteTempFiles(basePath);
         }
 
         return pngImage;
@@ -114,20 +131,24 @@ public class RunLatex {
      * @throws IOException if there are any problems working with the files.
      */
     private File writeLatexFile(String input) throws IOException {
-        BufferedWriter out = null;
         File latexFile = File.createTempFile("JaTeX", ".tex", tmpDir);
 
-        try {
-            out = new BufferedWriter(new FileWriter(latexFile));
+        try (BufferedWriter out = new BufferedWriter(new FileWriter(latexFile))) {
             out.write("\\nonstopmode\n");
             out.write(preferences.getLatexPreamble().trim());
             out.newLine();
             out.write(input.trim());
             out.newLine();
             out.write(preferences.getLatexPostamble().trim());
-        } finally {
-            if (out != null)
-                out.close();
+            out.newLine();
+         }
+        
+        if (DEBUG) {
+            List<String> lines = FileUtils.readlines(latexFile);
+            System.out.println("Wrote latex file:  " + latexFile);
+            for (String line : lines) {
+                System.out.println("  " + line);
+            }
         }
 
         return latexFile;
@@ -142,7 +163,7 @@ public class RunLatex {
      * @throws InterruptedException if the thread is interrupted
      */
     private int runLatex(File latexFile) throws IOException, InterruptedException {
-        List<String> cmd = new ArrayList<String>();
+        List<String> cmd = new ArrayList();
         cmd.add(preferences.getLatexApplication());
         cmd.add(latexFile.getPath());
 
@@ -159,7 +180,7 @@ public class RunLatex {
      * @throws InterruptedException if the thread is interrupted
      */
     private int runDvipng(File dviFile, String pngFilePath) throws IOException, InterruptedException {
-        List<String> cmd = new ArrayList<String>();
+        List<String> cmd = new ArrayList();
         cmd.add(preferences.getDviPngApplication());
         cmd.addAll(preferences.getDviPngOptionsList());
         
@@ -190,14 +211,27 @@ public class RunLatex {
         processBuilder.command(command);
         processBuilder.directory(tmpDir);
         processBuilder.redirectErrorStream(true);
-
+        
+        if (DEBUG) {
+            System.out.println("command = ");
+            for (String str : command) {
+                System.out.println("  " + str);
+            }
+            System.out.println("tmpDir = " + tmpDir);
+        }
+        
         Process process = processBuilder.start();
         inputHandler = new InputHandler(process.getInputStream());
 
         inputHandler.start();
         int exitValue = process.waitFor();
         inputHandler.join(3000);   // wait for all input to be read
-
+        
+        if (DEBUG) {
+            String stdout = inputHandler.getText();
+            System.out.println("stdout = \n" + stdout);
+        }
+        
         return exitValue;
     }
 
