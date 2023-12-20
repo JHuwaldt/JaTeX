@@ -43,7 +43,11 @@ mkdir $DEST_DIR/dist
 cp dist/JaTeX.jar $DEST_DIR/dist/.
 cp -r dist/JaTeX.app $DEST_DIR/dist/.
 mkdir $DEST_DIR/Third_Party
-cp ../MyJavaLib/JARs/MRJAdapter_1.2_Dev.zip $DEST_DIR/Third_Party/.
+cp -r ../MyJavaLib/universalJavaApplicationStub-mod $DEST_DIR/Third_Party/.
+rm -r $DEST_DIR/Third_Party/universalJavaApplicationStub-mod/arm64
+rm -r $DEST_DIR/Third_Party/universalJavaApplicationStub-mod/x86_64
+rm -r $DEST_DIR/Third_Party/universalJavaApplicationStub-mod/universalJavaApplicationStub
+cp -r ../MyJavaLib/universal_jre-main $DEST_DIR/Third_Party/.
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null
 zip -9 -r $DEST_FILE_PFX $DEST_FILE_PFX
@@ -51,7 +55,7 @@ cd ..
 
 
 # Build the MacOS X distribution.
-export DEST_FILE_PFX="JaTeX_MacOSX"
+export DEST_FILE_PFX="JaTeX_MacOS"
 export DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR &>/dev/null
 mkdir $DEST_DIR
