@@ -17,7 +17,7 @@ import javax.swing.SwingUtilities;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 10, 2013
- * @version October 19, 2015
+ * @version December 16, 2023
  */
 public class JaTeX implements MainApp {
 
@@ -49,7 +49,7 @@ public class JaTeX implements MainApp {
             public void run() {
                 try {
                     // Create an instance of our application.
-                    JaTeX JaTeX = new JaTeX();
+                    new JaTeX();
 
                 } catch (Throwable e) {
                     e.printStackTrace();
@@ -74,7 +74,7 @@ public class JaTeX implements MainApp {
         
         //  Load in the user preferences.
         prefs = new AppPreferences();
-        guiApp.setPreferences(prefs);
+        MDIApplication.setPreferences(prefs);
 
         // Check the configuration.
         boolean setPrefs = prefs.hasLatex();
@@ -85,7 +85,7 @@ public class JaTeX implements MainApp {
                 + RESBUNDLE.getString("appVersion");
         Frame window = new MainWindow(title);
         window.setVisible(true);
-        guiApp.addWindow(window);
+        MDIApplication.addWindow(window);
 
         //  Display the preferences dialog if necessary.
         if (setPrefs) {

@@ -3,7 +3,10 @@ package jahuwaldt.jatex;
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.io.StreamGobbler;
 import jahuwaldt.jatex.latexeditor.LatexEditorPane;
-import jahuwaldt.swing.*;
+import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.EscapeJDialog;
+import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.SpringUtilities;
 import java.awt.*;
 import java.awt.event.*;
 import java.beans.PropertyChangeListener;
@@ -11,8 +14,10 @@ import java.beans.PropertyChangeSupport;
 import java.io.File;
 import java.io.IOException;
 import java.text.MessageFormat;
-import java.util.*;
 import java.util.List;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
+import java.util.*;
 import java.util.prefs.Preferences;
 import javax.swing.*;
 
@@ -23,7 +28,7 @@ import javax.swing.*;
  * Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 10, 2013
- * @version October 29, 2016
+ * @version December 16, 2023
  */
 public class AppPreferences implements jahuwaldt.swing.Preferences {
 
@@ -52,20 +57,20 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
     private static final String POINTSIZE = "pointSize";
     private static final String LASTPATH = "lastPath";
 
-    private final static String newline = System.getProperty("line.separator");
+    private final static String NEWLINE = System.getProperty("line.separator");
     private static final String LATEX_APP_DEFAULT = "latex";
     private static final String DVIPNG_APP_DEFAULT = "dvipng";
     private static final String LATEX_PREAMBLE_DEFAULT
-            = "\\documentclass{article}" + newline
-            + "\\usepackage{amssymb,amsmath}" + newline
-            + "\\usepackage{mathptmx}% Times Roman font" + newline
-            + "\\pagestyle{empty}" + newline
-            + "\\begin{document}" + newline
+            = "\\documentclass{article}" + NEWLINE
+            + "\\usepackage{amssymb,amsmath}" + NEWLINE
+            + "\\usepackage{mathptmx}% Times Roman font" + NEWLINE
+            + "\\pagestyle{empty}" + NEWLINE
+            + "\\begin{document}" + NEWLINE
             + "\\begin{displaymath}";
     private static final String LATEX_POSTAMBLE_DEFAULT
-            = "\\end{displaymath}" + newline
-            + "\\newpage" + newline
-            + "\\end{document}" + newline;
+            = "\\end{displaymath}" + NEWLINE
+            + "\\newpage" + NEWLINE
+            + "\\end{document}" + NEWLINE;
     private static final String DVIPNG_OPTIONS_DEFAULT = "-T tight -z 9 -bg Transparent";
     private static final int POINTSIZE_DEFAULT = 10;
 
@@ -84,9 +89,6 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
     //  Text fields used to input paths to required external programs.
     private JTextField _latexApp;
     private JTextField _dviPngApp;
-    private JTextField _dviOptions;
-    private JTextField _latexPreamble;
-    private JTextField _latexPostamble;
 
     //  The LaTeX pre and postamble text fields.
     private LatexEditorPane _inputLatexPreamble;
@@ -111,7 +113,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
     @Override
     public void setLastPath(String path) {
         String oldPath = prefs.get(LASTPATH, null);
-        if ((path != null && !path.equals(oldPath)) || (path == null && oldPath != null)) {
+        if ((nonNull(path) && !path.equals(oldPath)) || (isNull(path) && nonNull(oldPath))) {
             prefs.put(LASTPATH, path);
         }
     }
@@ -128,7 +130,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
      */
     public synchronized void setLatexApplication(String path) {
         String oldPath = prefs.get(LATEX_APP, null);
-        if ((path != null && !path.equals(oldPath)) || (path == null && oldPath != null)) {
+        if ((nonNull(path) && !path.equals(oldPath)) || (isNull(path) && nonNull(oldPath))) {
             prefs.put(LATEX_APP, path);
         }
     }
@@ -145,7 +147,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
      */
     public synchronized void setDviPngApplication(String path) {
         String oldPath = prefs.get(DVIPNG_APP, null);
-        if ((path != null && !path.equals(oldPath)) || (path == null && oldPath != null)) {
+        if ((nonNull(path) && !path.equals(oldPath)) || (isNull(path) && nonNull(oldPath))) {
             prefs.put(DVIPNG_APP, path);
         }
     }
@@ -162,7 +164,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
      */
     public synchronized void setLatexPreamble(String latexPreamble) {
         String oldPreamble = prefs.get(LATEX_PREAMBLE, null);
-        if ((latexPreamble != null && !latexPreamble.equals(oldPreamble)) || (latexPreamble == null && oldPreamble != null)) {
+        if ((nonNull(latexPreamble) && !latexPreamble.equals(oldPreamble)) || (isNull(latexPreamble) && nonNull(oldPreamble))) {
             prefs.put(LATEX_PREAMBLE, latexPreamble);
             propertyChange.firePropertyChange("LatexPreamble", oldPreamble, latexPreamble);
         }
@@ -180,7 +182,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
      */
     public synchronized void setLatexPostamble(String latexPostamble) {
         String oldPostamble = prefs.get(LATEX_POSTAMBLE, null);
-        if ((latexPostamble != null && !latexPostamble.equals(oldPostamble)) || (latexPostamble == null && oldPostamble != null)) {
+        if ((nonNull(latexPostamble) && !latexPostamble.equals(oldPostamble)) || (isNull(latexPostamble) && nonNull(oldPostamble))) {
             prefs.put(LATEX_POSTAMBLE, latexPostamble);
             propertyChange.firePropertyChange("LatexPostamble", oldPostamble, latexPostamble);
         }
@@ -206,7 +208,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
      */
     public synchronized void setDviPngOptions(String dvipngOptions) {
         String oldOptions = prefs.get(DVIPNG_OPTIONS, null);
-        if ((dvipngOptions != null && !dvipngOptions.equals(oldOptions)) || (dvipngOptions == null && oldOptions != null)) {
+        if ((nonNull(dvipngOptions) && !dvipngOptions.equals(oldOptions)) || (isNull(dvipngOptions) && nonNull(oldOptions))) {
             prefs.put(DVIPNG_OPTIONS, dvipngOptions);
             propertyChange.firePropertyChange("DvipngOptions", oldOptions, dvipngOptions);
         }
@@ -273,7 +275,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
      */
     @Override
     public void showPreferenceDialog() {
-        if (prefsDialog != null)
+        if (nonNull(prefsDialog))
             prefsDialog.setVisible(true);
 
         else {
@@ -296,9 +298,10 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
     @SuppressWarnings("serial")
     private class PrefsDialog extends EscapeJDialog {
 
+        @SuppressWarnings("OverridableMethodCallInConstructor")
         PrefsDialog() throws NoSuchMethodException {
-            super(null, MDIApplication.getInstance().getResourceBundle().getString("prefsPanelTitle"), false);
-            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+            super(null, MDIApplication.getResourceBundle().getString("prefsPanelTitle"), false);
+            ResourceBundle resBundle = MDIApplication.getResourceBundle();
 
             //  Layout the dialog window.
             Container cp = this.getContentPane();
@@ -449,21 +452,21 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
                 public void propertyChange(java.beans.PropertyChangeEvent evt) {
                     if ("LatexPreamble".equals(evt.getPropertyName())) {
                         String text = (String)evt.getNewValue();
-                        if (text == null)
+                        if (isNull(text))
                             return;
                         _inputLatexPreamble.setText(text);
                         _inputLatexPreamble.setCaretPosition(0);
                     }
                     if ("LatexPostamble".equals(evt.getPropertyName())) {
                         String text = (String)evt.getNewValue();
-                        if (text == null)
+                        if (isNull(text))
                             return;
                         _inputLatexPostamble.setText(text);
                         _inputLatexPostamble.setCaretPosition(0);
                     }
                     if ("DvipngOptions".equals(evt.getPropertyName())) {
                         String text = (String)evt.getNewValue();
-                        if (text == null)
+                        if (isNull(text))
                             return;
                         _inputDviPngOptions.setText(text);
                     }
@@ -499,7 +502,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
                     if (file.exists())
                         AppPreferences.this.set(prefKey, path);
                     else {
-                        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+                        ResourceBundle resBundle = MDIApplication.getResourceBundle();
                         JOptionPane.showMessageDialog(PrefsDialog.this,
                                 MessageFormat.format(resBundle.getString("pathDoesntExit"), prefKey),
                                 resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
@@ -515,7 +518,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
                     if (file.exists())
                         AppPreferences.this.set(prefKey, path);
                     else {
-                        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+                        ResourceBundle resBundle = MDIApplication.getResourceBundle();
                         JOptionPane.showMessageDialog(PrefsDialog.this,
                                 MessageFormat.format(resBundle.getString("pathDoesntExit"), prefKey),
                                 resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
@@ -559,19 +562,19 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
          * @param filter The file name filter to use or <code>null</code> for none.
          */
         public void doChooseFile(String prefKey, JTextField tf, String msg, ExtFilenameFilter filter) {
-            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getResourceBundle();
 
             try {
                 String path = AppPreferences.this.get(prefKey);
                 String parent = null, name = null;
-                if (path != null) {
+                if (nonNull(path)) {
                     File theFile = new File(path);
                     parent = theFile.getParent();
                     name = theFile.getName();
                 }
                 File theFile = AppUtilities.selectFile(prefsDialog, FileDialog.LOAD, msg,
                         parent, name, filter);
-                if (theFile == null)
+                if (isNull(theFile))
                     return;
 
                 String newPath = theFile.getPath();
@@ -625,7 +628,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
                 }
             });
             String pref = AppPreferences.this.get(prefKey);
-            if (pref == null)
+            if (isNull(pref))
                 pref = defInput;
             tf.setText(pref);
             tf.setCaretPosition(tf.getDocument().getLength());
@@ -640,11 +643,11 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
         public void keyPressed(KeyEvent e) {
             super.keyPressed(e);
 
-            int accCharMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMask();
+            int accCharMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
             KeyStroke ks1 = KeyStroke.getKeyStroke('W', accCharMask, false);
 
             int keyCode = e.getKeyCode();
-            int modifiers = e.getModifiers();
+            int modifiers = e.getModifiersEx();
             KeyStroke ks2 = KeyStroke.getKeyStroke(keyCode, modifiers);
 
             if (ks1.equals(ks2))
@@ -675,11 +678,11 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
 
         if (!AppUtilities.isWindows()) {
             //  Add more directories to the search path where commands might be found.
-            //  Java apps on MacOS X have only the default system path and not the user path,
+            //  Java apps on MacOS have only the default system path and not the user path,
             //  so this is necessary on that platform and harmless on other Unix type systems.
             Map<String, String> env = pb.environment();
             String path = env.get("PATH");
-            env.put("PATH", path + ":/usr/local/bin:/opt/local/bin:/sw/bin:~/bin:.");
+            env.put("PATH", path + ":/usr/local/bin:/opt/local/bin:/sw/bin:/Library/TeX/texbin:~/bin:.");
         }
 
         Process proc = pb.start();          //  Start the process.
@@ -717,7 +720,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
         File dir = new File(System.getProperty("user.dir"));
         try {
             List<String> output = runCommand(cmds, dir, true);
-            if (output.size() > 0) {
+            if (!output.isEmpty()) {
                 String line = output.get(0);
                 if (!line.contains("No such file")) {
                     return line;
@@ -740,7 +743,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
             cmds.add(getLatexApplication());
             cmds.add("-v");
             List<String> output = runCommand(cmds, dir, true);
-            if (output.size() < 1)
+            if (output.isEmpty())
                 return false;
             String line = output.get(0);
             if (!line.contains("TeX")) {
@@ -750,7 +753,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
             //  Look for dvipng
             cmds.set(0, getDviPngApplication());
             output = runCommand(cmds, dir, true);
-            if (output.size() < 1)
+            if (output.isEmpty())
                 return false;
             line = output.get(0);
             if (!line.contains("This is dvipng")) {

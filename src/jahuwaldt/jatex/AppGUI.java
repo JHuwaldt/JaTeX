@@ -1,24 +1,21 @@
 package jahuwaldt.jatex;
 
-import com.centerkey.utils.BareBonesBrowserLaunch;
 import jahuwaldt.io.ExtFilenameFilter;
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.*;
 import java.awt.Frame;
+import java.awt.desktop.*;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.StringWriter;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import static java.util.Objects.isNull;
 import java.util.ResourceBundle;
 import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.PreferencesJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
-import net.roydesign.ui.StandardMacAboutFrame;
 
 /**
  * This class represents a multi-document interface GUI application.
@@ -26,7 +23,7 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * <p> Modified by: Joseph A. Huwaldt   </p>
  * 
  * @author Joseph A. Huwaldt, Date: May 10, 2013
- * @version October 19, 2015
+ * @version December 16, 2023
  */
 public class AppGUI extends MDIApplication {
 
@@ -37,7 +34,8 @@ public class AppGUI extends MDIApplication {
      * @throws java.lang.Exception if anything can not be set up correctly.
      */
     public AppGUI(ResourceBundle resBundle) throws Exception {
-
+        super(resBundle.getString("appName"));
+        
         // Set the system look and feel to hide that hideous Java LAF.
         AppUtilities.setSystemLAF();
 
@@ -48,9 +46,6 @@ public class AppGUI extends MDIApplication {
         // Store the resource bundle.
         setResourceBundle(resBundle);
 
-        // Set the application title.
-        setName(resBundle.getString("appName"));
-
         // Set up the file name filter.
         ExtFilenameFilter fnFilter = new ExtFilenameFilter();
 
@@ -60,7 +55,7 @@ public class AppGUI extends MDIApplication {
         for (String token : tokens) {
             fnFilter.addExtension(token.trim());
         }
-        this.setFilenameFilter(fnFilter);
+        setFilenameFilter(fnFilter);
 
         //  Create the menu bar.
         JMenuBar menuBar = createMenuBar();
@@ -70,6 +65,7 @@ public class AppGUI extends MDIApplication {
         //  When the last window is closed, a menu bar will remain for the application with no
         //  window open.  This is standard MacOS behavior and will do nothing on other platforms.
         setFramelessJMenuBar(menuBar);
+        
     }
 
     //-----------------------------------------------------------------------------------
@@ -92,7 +88,7 @@ public class AppGUI extends MDIApplication {
                 + resBundle.getString("appVersion");
             window = new MainWindow(title);
             window.setVisible(true);
-            this.addWindow(window);
+            addWindow(window);
 
         } catch (Exception e) {
             AppUtilities.showException(null, getResourceBundle().getString("unexpectedTitle"),
@@ -104,31 +100,21 @@ public class AppGUI extends MDIApplication {
     }
 
     /**
-     * Create an about menu item for use in this application.
+     * Create an about handler for use in this application.
      * 
      * @return The about menu item for this program.
      */
-    @Override
-    public AboutJMenuItem createAboutMenuItem() {
+    public AboutHandler createAboutHandler() {
 
-        AboutJMenuItem about = this.getAboutJMenuItem();
-        about.addActionListener(new ActionListener() {
+        AboutHandler about = new AboutHandler() {
             @Override
-            public void actionPerformed(ActionEvent e) {
+            public void handleAbout​(AboutEvent e) {
                 ResourceBundle resBundle = getResourceBundle();
 
                 //  Load in the application's icon image.
-                Icon appIcon = null;
-
-                try {
-                    URL imgURL = ClassLoader.getSystemResource(resBundle.getString("applicationIconURL"));
-                    appIcon = new ImageIcon(imgURL);
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                }
-
-                if (appIcon == null) //  Use a generic icon since this app can't read it's custom icon.
-                {
+                Icon appIcon = getApplicationIcon();
+                if (isNull(appIcon)) {
+                    //  Use a generic icon since this app can't read it's custom icon.
                     appIcon = UIManager.getIcon("OptionPane.informationIcon");
                 }
 
@@ -148,15 +134,40 @@ public class AppGUI extends MDIApplication {
                     public void hyperlinkUpdate(HyperlinkEvent e) {
                         if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
                             //  Display the selected URL in the default browser for this platform.
-                            BareBonesBrowserLaunch.openURL(e.getURL().toString());
+                            try {
+                                MDIApplication.browse(e.getURL().toURI());
+                            } catch (Exception err) {
+                                err.printStackTrace();
+                            }
                         }
                     }
                 });
                 f.setVisible(true);
             }
-        });
+        };
 
         return about;
+    }
+
+    /**
+     * Return the application icon for this program or null if one can not be found.
+     * 
+     * @return The application icon for this program.
+     */
+    public Icon getApplicationIcon() {
+        ResourceBundle resBundle = getResourceBundle();
+        
+        //  Load in the application's icon image.
+        Icon appIcon = null;
+        try {
+            URL imgURL = ClassLoader.getSystemResource(resBundle.getString("applicationIconURL"));
+            appIcon = new ImageIcon(imgURL);
+        } catch (Exception ex) {
+            //LOGGER.log(Level.WARNING, null, ex);
+            ex.printStackTrace();
+        }
+        
+        return appIcon;
     }
 
     /**
@@ -192,6 +203,21 @@ public class AppGUI extends MDIApplication {
     }
 
     /**
+     * Return a preferences handler that displays the preference dialog for this application.
+     * 
+     * @return A preferences handler
+     */
+    public PreferencesHandler createPreferencesHandler() {
+        PreferencesHandler handler = new PreferencesHandler() {
+            @Override
+            public void handlePreferences(PreferencesEvent e) {
+                MDIApplication.getPreferences().showPreferenceDialog();
+            }
+        };
+        return handler;
+    }
+    
+    /**
      * Initializes and displays the menus associated with this application.
      */
     private JMenuBar createMenuBar() throws NoSuchMethodException {
@@ -201,98 +227,106 @@ public class AppGUI extends MDIApplication {
         JMenuBar menuBar = new JMenuBar();
 
         // Set up the file menu.
-        int row = 0;
-        String[][] menuStrings = new String[6][3];
-        menuStrings[row][0] = resBundle.getString("newItemText");
-        menuStrings[row][1] = resBundle.getString("newItemKey");
-        menuStrings[row][2] = "handleNew";
-        ++row;
-        menuStrings[row][0] = resBundle.getString("openItemText");
-        menuStrings[row][1] = resBundle.getString("openItemKey");
-        menuStrings[row][2] = null;
-        ++row;
-        ++row;  //  Blank line
-        menuStrings[row][0] = resBundle.getString("closeItemText");
-        menuStrings[row][1] = resBundle.getString("closeItemKey");
-        menuStrings[row][2] = "handleClose";
-        ++row;
-        menuStrings[row][0] = resBundle.getString("saveItemText");
-        menuStrings[row][1] = resBundle.getString("saveItemKey");
-        menuStrings[row][2] = null;
-        ++row;
-        menuStrings[row][0] = resBundle.getString("saveAsItemText");
-        menuStrings[row][1] = null;
-        menuStrings[row][2] = null;
+        List<String[]> menuStrings = new ArrayList();
+        String[] row = new String[3];
+        row[0] = resBundle.getString("newItemText");
+        row[1] = resBundle.getString("newItemKey");
+        row[2] = "handleNew";
+        menuStrings.add(row);
+        row = new String[3];
+        row[0] = resBundle.getString("openItemText");
+        row[1] = resBundle.getString("openItemKey");
+        row[2] = null;
+        menuStrings.add(row);
+        menuStrings.add(new String[3]);  //  Blank line
+        row = new String[3];
+        row[0] = resBundle.getString("closeItemText");
+        row[1] = resBundle.getString("closeItemKey");
+        row[2] = "handleClose";
+        menuStrings.add(row);
+        row = new String[3];
+        row[0] = resBundle.getString("saveItemText");
+        row[1] = resBundle.getString("saveItemKey");
+        row[2] = null;
+        menuStrings.add(row);
+        row = new String[3];
+        row[0] = resBundle.getString("saveAsItemText");
+        row[1] = null;
+        row[2] = null;
+        menuStrings.add(row);
 
         JMenu menu = AppUtilities.buildMenu(this, resBundle.getString("fileMenuText"), menuStrings);
         menuBar.add(menu);
 
-        //  Add a Quit menu item.
-        QuitJMenuItem quit = this.getQuitJMenuItem();
-        quit.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleQuit(e);
-            }
-        });
+        //  Add a Quit menu item (if it isn't automatically present).
         if (!QuitJMenuItem.isAutomaticallyPresent()) {
             menu.addSeparator();
-            menu.add(quit);
+            menu.add(this.getQuitJMenuItem());
         }
-
+        
+        //  Add a Quit handler to ask the user if they want to save unsaved changes before quitting.
+        setQuitHandler(new QuitHandler() {
+            @Override
+            public void handleQuitRequestWith​(QuitEvent e, QuitResponse response) {
+                handleQuit(e, response);
+            }
+        });
+        
+        
         // Set up the edit menu.
-        row = 0;
-        menuStrings = new String[6][3];
-        menuStrings[row][0] = resBundle.getString("undoItemText");
-        menuStrings[row][1] = resBundle.getString("undoItemKey");
-        menuStrings[row][2] = null;
-        ++row;
-        menuStrings[row][0] = resBundle.getString("redoItemText");
-        menuStrings[row][1] = null;
-        menuStrings[row][2] = null;
-        ++row;
-        ++row;  //  Blank line.
-        menuStrings[row][0] = resBundle.getString("cutItemText");
-        menuStrings[row][1] = resBundle.getString("cutItemKey");
-        menuStrings[row][2] = null;
-        ++row;
-        menuStrings[row][0] = resBundle.getString("copyItemText");
-        menuStrings[row][1] = resBundle.getString("copyItemKey");
-        menuStrings[row][2] = null;
-        ++row;
-        menuStrings[row][0] = resBundle.getString("pasteItemText");
-        menuStrings[row][1] = resBundle.getString("pasteItemKey");
-        menuStrings[row][2] = null;
+        menuStrings.clear();
+        row = new String[3];
+        row[0] = resBundle.getString("undoItemText");
+        row[1] = resBundle.getString("undoItemKey");
+        row[2] = null;
+        menuStrings.add(row);
+        row = new String[3];
+        row[0] = resBundle.getString("redoItemText");
+        row[1] = null;
+        row[2] = null;
+        menuStrings.add(row);
+        menuStrings.add(new String[3]);  //  Blank line
+        row = new String[3];
+        row[0] = resBundle.getString("cutItemText");
+        row[1] = resBundle.getString("cutItemKey");
+        row[2] = null;
+        menuStrings.add(row);
+        row = new String[3];
+        row[0] = resBundle.getString("copyItemText");
+        row[1] = resBundle.getString("copyItemKey");
+        row[2] = null;
+        menuStrings.add(row);
+        row = new String[3];
+        row[0] = resBundle.getString("pasteItemText");
+        row[1] = resBundle.getString("pasteItemKey");
+        row[2] = null;
+        menuStrings.add(row);
 
         menu = AppUtilities.buildMenu(this, resBundle.getString("editMenuText"), menuStrings);
         menuBar.add(menu);
 
-        //  Add a Preferences menu item.
-        PreferencesJMenuItem preferences = this.getPreferencesJMenuItem();
-        preferences.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                MDIApplication.getInstance().getPreferences().showPreferenceDialog();
-            }
-        });
+        //  Register a Preferences menu item handler.
+        setPreferencesHandler(createPreferencesHandler());
+        
+        //  Create a Preferences menu item (if not automatically present).
         if (!PreferencesJMenuItem.isAutomaticallyPresent()) {
             menu.addSeparator();
-            menu.add(preferences);
+            menu.add(this.getPreferencesJMenuItem());
         }
 
-        //  Create an about menu item.
-        AboutJMenuItem about = createAboutMenuItem();
-
-        //  Create a "Help" menu for non-MacOS platforms.
+        //	Register an about menu item handler.
+        setAboutHandler(createAboutHandler());
+        
+        //  Create an about menu item (if not automatically present).
         if (!AboutJMenuItem.isAutomaticallyPresent()) {
             //  Create Help menu.
             menu = new JMenu(resBundle.getString("helpMenuText"));
             menuBar.add(menu);
-
+            
             //  Add the "About" item to the Help menu.
-            menu.add(about);
+            menu.add(this.getAboutJMenuItem());
         }
-
+        
         return menuBar;
     }
 

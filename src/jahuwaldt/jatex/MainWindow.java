@@ -1,7 +1,7 @@
 /*
  *  MainWindow  -- The main application window for the JaTeX program.
  *
- *  Copyright (C) 2013-2015, Joseph A. Huwaldt
+ *  Copyright (C) 2013-2023, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -26,6 +26,9 @@ import jahuwaldt.swing.*;
 import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.UnsupportedFlavorException;
+import java.awt.desktop.QuitEvent;
+import java.awt.desktop.QuitHandler;
+import java.awt.desktop.QuitResponse;
 import java.awt.dnd.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -37,11 +40,10 @@ import java.io.IOException;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 import java.util.ResourceBundle;
 import javax.swing.*;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.PreferencesJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
 
 /**
  * Main window for the JaTeX program. Most of the program code is based here.
@@ -50,7 +52,7 @@ import net.roydesign.app.QuitJMenuItem;
  * Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 10, 2013
- * @version October 19, 2015
+ * @version December 16, 2023
  */
 public class MainWindow extends JFrame {
 
@@ -85,7 +87,7 @@ public class MainWindow extends JFrame {
      *
      * @throws java.lang.NoSuchMethodException if an internal method is absent.
      */
-    @SuppressWarnings("LeakingThisInConstructor")
+    @SuppressWarnings({"LeakingThisInConstructor", "OverridableMethodCallInConstructor"})
     public MainWindow(String title) throws NoSuchMethodException {
         super(title);
 
@@ -93,8 +95,7 @@ public class MainWindow extends JFrame {
         this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 
         //  Save a reference to the application instance.
-        MDIApplication guiApp = MDIApplication.getInstance();
-        prefs = (AppPreferences)guiApp.getPreferences();
+        prefs = (AppPreferences)MDIApplication.getPreferences();
 
         //  Define the objects we need.
         _pngPanel = new PNGPanel();
@@ -125,7 +126,7 @@ public class MainWindow extends JFrame {
         _latexEditorPane.symbolsMenuTo(_editMenu, 6);
 
         //  Register a quit listener so that the user can save unsaved changes before the application quits.
-        guiApp.addQuitListener(new QuitListener() {
+        MDIApplication.addQuitListener(new QuitListener() {
             @Override
             public boolean quit() {
                 return handleQuit();
@@ -139,7 +140,7 @@ public class MainWindow extends JFrame {
         AppUtilities.positionWindow(this, getWidth(), getHeight());
 
         //  Add support for drag and drop to this image topPanel.
-        DropTarget droptarget = new DropTarget(_pngPanel, DnDConstants.ACTION_COPY, new FileDTListener(), true);
+        new DropTarget(_pngPanel, DnDConstants.ACTION_COPY, new FileDTListener(), true);
 
         //  Have the editor field request the focus.
         _latexEditorPane.requestFocusInWindow();
@@ -219,9 +220,7 @@ public class MainWindow extends JFrame {
                     }
                 }
 
-            } catch (UnsupportedFlavorException ex) {
-                ex.printStackTrace();
-            } catch (IOException ex) {
+            } catch (UnsupportedFlavorException | IOException ex) {
                 ex.printStackTrace();
             }
 
@@ -239,7 +238,7 @@ public class MainWindow extends JFrame {
     @Override
     public void setTitle(String title) {
         super.setTitle(title);
-        MDIApplication.getInstance().windowTitleChanged(this);
+        MDIApplication.windowTitleChanged(this);
     }
 
     /**
@@ -248,7 +247,7 @@ public class MainWindow extends JFrame {
      * @param theData The time line data being plotted.
      */
     private void layoutDisplay() throws NoSuchMethodException {
-        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getResourceBundle();
 
         // Layout the main application window's user interface.
         //  Create a center topPanel that shows the equation text, the rendered equation, and a palette of options.
@@ -360,7 +359,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for common equation elements.
      */
     private Container createCommonPalette() {
-        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel = Box.createVerticalBox();
@@ -455,7 +454,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for Greek letters.
      */
     private Container createGreekPalette() {
-        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel = Box.createVerticalBox();
@@ -537,7 +536,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for binary equation elements.
      */
     private Container createBinaryPalette() {
-        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel = Box.createVerticalBox();
@@ -610,7 +609,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for relation equation elements.
      */
     private Container createRelationPalette() {
-        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel = Box.createVerticalBox();
@@ -675,7 +674,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for relation equation elements.
      */
     private Container createArrowsPalette() {
-        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel = Box.createVerticalBox();
@@ -735,7 +734,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for misc. equation elements.
      */
     private Container createMiscPalette() {
-        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel = Box.createVerticalBox();
@@ -860,7 +859,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for misc. equation elements.
      */
     private Container createAccentsPalette() {
-        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel1 = Box.createVerticalBox();
@@ -927,12 +926,12 @@ public class MainWindow extends JFrame {
      * Initializes the menus associated with this window.
      */
     private JMenuBar createMenuBar() throws NoSuchMethodException {
-        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getResourceBundle();
 
         JMenuBar menuBar = new JMenuBar();
 
         // Set up the file menu.
-        List<String[]> menuStrings = new ArrayList<String[]>();
+        List<String[]> menuStrings = new ArrayList<>();
         String[] item = new String[3];
         item[0] = resBundle.getString("newItemText");
         item[1] = resBundle.getString("newItemKey");
@@ -984,22 +983,23 @@ public class MainWindow extends JFrame {
         JMenu menu = AppUtilities.buildMenu(this, resBundle.getString("fileMenuText"), menuStrings);
         menuBar.add(menu);
 
-        //  Add a Quit menu item.
-        MDIApplication guiApp = MDIApplication.getInstance();
-        QuitJMenuItem quit = guiApp.getQuitJMenuItem();
-        quit.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                MDIApplication.getInstance().handleQuit(e);
-            }
-        });
+        //  Add a Quit menu item (if it isn't automatically present).
+        AppGUI guiApp = (AppGUI)MDIApplication.getInstance();
         if (!QuitJMenuItem.isAutomaticallyPresent()) {
             menu.addSeparator();
-            menu.add(quit);
+            menu.add(guiApp.getQuitJMenuItem());
         }
-
+        
+        //  Add a Quit handler to ask the user if they want to save unsaved changes before quitting.
+        MDIApplication.setQuitHandler(new QuitHandler() {
+            @Override
+            public void handleQuitRequestWith​(QuitEvent e, QuitResponse response) {
+                MDIApplication.handleQuit(e, response);
+            }
+        });
+        
         // Set up the edit menu.
-        menuStrings = new ArrayList<String[]>();
+        menuStrings = new ArrayList<>();
         item = new String[3];
         item[0] = resBundle.getString("undoItemText");
         item[1] = resBundle.getString("undoItemKey");
@@ -1040,21 +1040,17 @@ public class MainWindow extends JFrame {
         _copyMenuItem = _editMenu.getItem(4);
         _pasteMenuItem = _editMenu.getItem(5);
 
-        //  Add a Preferences menu item.
-        PreferencesJMenuItem preferences = guiApp.getPreferencesJMenuItem();
-        preferences.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                MDIApplication.getInstance().getPreferences().showPreferenceDialog();
-            }
-        });
+        //  Register a Preferences menu item handler.
+        MDIApplication.setPreferencesHandler(guiApp.createPreferencesHandler());
+        
+        //  Create a Preferences menu item (if not automatically present).
         if (!PreferencesJMenuItem.isAutomaticallyPresent()) {
             _editMenu.addSeparator();
-            _editMenu.add(preferences);
+            _editMenu.add(guiApp.getPreferencesJMenuItem());
         }
 
         // Set up the Run menu.
-        menuStrings = new ArrayList<String[]>();
+        menuStrings = new ArrayList<>();
         item = new String[3];
         item[0] = resBundle.getString("runItemText");
         item[1] = null;
@@ -1069,22 +1065,22 @@ public class MainWindow extends JFrame {
         menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
 
         //  Create a Window's menu.
-        menu = guiApp.newWindowsMenu(resBundle.getString("windowsMenuText"));
+        menu = MDIApplication.newWindowsMenu(resBundle.getString("windowsMenuText"));
         menuBar.add(menu);
 
-        //  Create an about menu item.
-        AboutJMenuItem about = guiApp.createAboutMenuItem();
-
-        //  Create a "Help" menu for non-MacOS platforms.
+        //	Register an about menu item handler.
+        MDIApplication.setAboutHandler(guiApp.createAboutHandler());
+		
+        //  Create an about menu item (if not automatically present).
         if (!AboutJMenuItem.isAutomaticallyPresent()) {
             //  Create Help menu.
             menu = new JMenu(resBundle.getString("helpMenuText"));
             menuBar.add(menu);
-
+            
             //  Add the "About" item to the Help menu.
-            menu.add(about);
+            menu.add(guiApp.getAboutJMenuItem());
         }
-
+        
         return menuBar;
     }
 
@@ -1110,15 +1106,6 @@ public class MainWindow extends JFrame {
     }
 
     /**
-     * Handle the user clicking on the "Quit" button.
-     *
-     * @param event The action event that caused this method to be called.
-     */
-    public void handleQuit(ActionEvent event) {
-        MDIApplication.getInstance().handleQuit(event);
-    }
-
-    /**
      * Method called by the quit listener when the application has been asked to quit.
      * Returns true if the quit should be canceled, or false if continuing with quitting
      * the application is fine.
@@ -1136,36 +1123,34 @@ public class MainWindow extends JFrame {
 
         final String input = _latexEditorPane.getText();
 
-        if (input == null || "".equals(input.trim())) {
+        if (isNull(input) || "".equals(input.trim())) {
             return;
         }
 
         // Use a SwingWorker to run the native latex and dvipng processes.
         SwingWorker worker = new SwingWorker<PNGImage, Object>() {
             PNGImage pngImage;
-            Exception exception;
+            Exception exception = null;
 
             @Override
             public PNGImage doInBackground() {
                 try {
                     pngImage = _nativeRuntime.exec(input);
-                } catch (IOException ex) {
-                    // defer errorDialog popup to the event dispatching thread
-                    exception = ex;
-                } catch (InterruptedException ex) {
+                } catch (IOException | InterruptedException ex) {
                     // defer errorDialog popup to the event dispatching thread
                     exception = ex;
                 }
+                // defer errorDialog popup to the event dispatching thread
                 return pngImage;
             }
 
             @Override
             protected void done() {
-                ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
-                if (exception != null) {
+                ResourceBundle resBundle = MDIApplication.getResourceBundle();
+                if (nonNull(exception)) {
                     AppUtilities.showException(null, resBundle.getString("latexRunErrorTitle"), "", exception);
 
-                } else if (pngImage != null) {
+                } else if (nonNull(pngImage)) {
                     String currentEquation = _latexEditorPane.getText();
                     try {
                         pngImage.setLatexPreamble(prefs.getLatexPreamble());
@@ -1194,18 +1179,17 @@ public class MainWindow extends JFrame {
      */
     public void handleSaveAs(ActionEvent event) {
         PNGImage pngImage = _pngPanel.getPNGImage();
-        if (pngImage == null) {
+        if (isNull(pngImage)) {
             return;
         }
 
-        MDIApplication guiApp = MDIApplication.getInstance();
-        ResourceBundle resBundle = guiApp.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getResourceBundle();
 
         //  Get the file name filter to use.
-        FilenameFilter filter = guiApp.getFilenameFilter();
+        FilenameFilter filter = MDIApplication.getFilenameFilter();
 
         //  Build the directory and filename to prompt the user with.
-        String dir = guiApp.getPreferences().getLastPath();
+        String dir = MDIApplication.getPreferences().getLastPath();
         String fileName = resBundle.getString("defaultFileName");
 
         //  Ask the user to select a file for saving.
@@ -1213,7 +1197,7 @@ public class MainWindow extends JFrame {
         File chosenFile = AppUtilities.selectFile4Save(this, msg,
                 dir, fileName, filter, ".png",
                 resBundle.getString("fileExistsMsgFmt"), resBundle.getString("warningTitle"));
-        if (chosenFile == null) {
+        if (isNull(chosenFile)) {
             return;
         }
 
@@ -1241,22 +1225,21 @@ public class MainWindow extends JFrame {
      * @param event The event that caused this method to be called.
      */
     public void handleOpen(ActionEvent event) {
-        MDIApplication guiApp = MDIApplication.getInstance();
-        ResourceBundle resBundle = guiApp.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getResourceBundle();
 
         //  Get the file name filter to use.
-        FilenameFilter filter = guiApp.getFilenameFilter();
+        FilenameFilter filter = MDIApplication.getFilenameFilter();
 
         //  Build the directory and filename to prompt the user with.
-        String dir = guiApp.getPreferences().getLastPath();
+        String dir = MDIApplication.getPreferences().getLastPath();
         File file = AppUtilities.selectFile(this, FileDialog.LOAD, resBundle.getString("fileDialogLoad"),
                 dir, null, filter);
-        if (file == null) {
+        if (isNull(file)) {
             return;
         }
 
         //  Read in the PNG file's meta-data.
-        boolean res = _pngMetaDataHandler.updateMetaData(file);
+        _pngMetaDataHandler.updateMetaData(file);
 
     }
 

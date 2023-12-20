@@ -1,7 +1,7 @@
 README for:  JaTeX
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.0.1
-Date:  October 10, 2020
+Version:  1.0.2
+Date:  December 20, 2023
 Web site:  http://thehuwaldtfamily.org/java/Applications/JaTeX/JaTeX.html
 
 
@@ -16,6 +16,11 @@ If you are a MacOS X user, you may want to check out LaTeXiT (http://www.chachat
 
 
 Revision History:
+Version 1.0.2	20-DEC-2023
+* Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
+* Modified MacOS application bundle to work better on modern versions of MacOS.
+* The MacOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
+
 Version 1.0.1 	10-OCT-2020
 * Fixed a bug where sometimes the type setting of equations would fail because Tex needed to first created bitmapped fonts at the size requested but it couldn't find the utility that defined the bitmapped font.
 * Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
@@ -26,7 +31,7 @@ Version 1.0.0	10-JAN-2015
 
 Legal notice:
 JaTeX -- The TeX equation typesetting program.
-Copyright (C) 2013-2020  Joseph A. Huwaldt <jhuwaldt@mac.com>
+Copyright (C) 2013-2023  Joseph A. Huwaldt <jhuwaldt@mac.com>
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
