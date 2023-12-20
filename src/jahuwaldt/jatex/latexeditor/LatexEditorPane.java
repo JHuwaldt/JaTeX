@@ -44,7 +44,7 @@ import javax.swing.undo.UndoManager;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Jess Thrysoee, 2006
- * @version December 16, 2023
+ * @version December 20, 2023
  */
 public class LatexEditorPane extends JEditorPane {
 
@@ -284,25 +284,25 @@ public class LatexEditorPane extends JEditorPane {
     private void createActions() {
         ResourceBundle resBundle = MDIApplication.getResourceBundle();
         undoAction = new UndoAction();
-        getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_Z, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()), "Undo");
+        getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_Z, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()), "Undo");
         getActionMap().put(resBundle.getString("undoItemText"), undoAction);
 
         redoAction = new RedoAction();
-        getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_Y, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()), "Redo");
+        getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_Y, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()), "Redo");
         getActionMap().put(resBundle.getString("redoItemText"), redoAction);
     }
 
     public JMenuItem undoActionTo(JMenuItem menuItem) {
         menuItem.setAction(undoAction);
         menuItem.setMnemonic(KeyEvent.VK_U);
-        menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
+        menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()));
         return menuItem;
     }
 
     public JMenuItem redoActionTo(JMenuItem menuItem) {
         menuItem.setAction(redoAction);
         menuItem.setMnemonic(KeyEvent.VK_R);
-        menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Y, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
+        menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Y, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()));
         return menuItem;
     }
 
@@ -310,7 +310,7 @@ public class LatexEditorPane extends JEditorPane {
         menuItem.setAction(new LatexEditorKit.CutAction());
         menuItem.setText(MDIApplication.getResourceBundle().getString("cutItemText"));
         menuItem.setMnemonic(KeyEvent.VK_T);
-        menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_X, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
+        menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_X, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()));
         return menuItem;
     }
 
@@ -318,7 +318,7 @@ public class LatexEditorPane extends JEditorPane {
         menuItem.setAction(new LatexEditorKit.CopyAction());
         menuItem.setText(MDIApplication.getResourceBundle().getString("copyItemText"));
         menuItem.setMnemonic(KeyEvent.VK_C);
-        menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
+        menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()));
         return menuItem;
     }
 
@@ -326,7 +326,7 @@ public class LatexEditorPane extends JEditorPane {
         menuItem.setAction(new LatexEditorKit.PasteAction());
         menuItem.setText(MDIApplication.getResourceBundle().getString("pasteItemText"));
         menuItem.setMnemonic(KeyEvent.VK_P);
-        menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
+        menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()));
         return menuItem;
     }
 

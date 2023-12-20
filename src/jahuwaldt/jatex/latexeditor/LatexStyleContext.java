@@ -25,17 +25,8 @@
 package jahuwaldt.jatex.latexeditor;
 
 import java.awt.Color;
-import java.awt.Graphics;
-import java.util.logging.Logger;
-import javax.swing.text.BadLocationException;
-import javax.swing.text.Document;
-import javax.swing.text.Element;
-import javax.swing.text.Segment;
-import javax.swing.text.StyleContext;
-import javax.swing.text.Utilities;
-import javax.swing.text.View;
-import javax.swing.text.ViewFactory;
-import javax.swing.text.WrappedPlainView;
+import java.awt.Graphics2D;
+import javax.swing.text.*;
 
 /**
  * A collection of styles used to render LaTeX text. This class also acts as a factory
@@ -46,7 +37,7 @@ import javax.swing.text.WrappedPlainView;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version December 16, 2023
+ * @version December 20, 2023
  */
 public class LatexStyleContext extends StyleContext implements ViewFactory {
 
@@ -87,7 +78,7 @@ public class LatexStyleContext extends StyleContext implements ViewFactory {
          * @exception BadLocationException if the range is invalid
          */
         @Override
-        protected int drawUnselectedText(Graphics g, int x, int y, int p0, int p1)
+        protected float drawUnselectedText(Graphics2D g, float x, float y, int p0, int p1)
                 throws BadLocationException {
             int s0;
             int s1;

@@ -52,7 +52,7 @@ import javax.swing.*;
  * Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 10, 2013
- * @version December 16, 2023
+ * @version December 20, 2023
  */
 public class MainWindow extends JFrame {
 
@@ -1062,7 +1062,7 @@ public class MainWindow extends JFrame {
 
         //  Add an accelerator to the Run LaTeX command.
         JMenuItem menuItem = menu.getItem(0);
-        menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
+        menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()));
 
         //  Create a Window's menu.
         menu = MDIApplication.newWindowsMenu(resBundle.getString("windowsMenuText"));

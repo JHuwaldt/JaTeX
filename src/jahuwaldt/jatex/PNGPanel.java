@@ -39,7 +39,7 @@ import javax.swing.*;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version December 16, 2023
+ * @version December 20, 2023
  */
 public class PNGPanel extends JPanel {
 
@@ -239,7 +239,7 @@ public class PNGPanel extends JPanel {
         }
 
         private boolean isButton1(MouseEvent e) {
-            return (e.getModifiers() & InputEvent.BUTTON1_MASK) == InputEvent.BUTTON1_MASK;
+            return (e.getModifiersEx() & InputEvent.BUTTON1_DOWN_MASK) == InputEvent.BUTTON1_DOWN_MASK;
         }
 
         private void showPopup(MouseEvent e) {
