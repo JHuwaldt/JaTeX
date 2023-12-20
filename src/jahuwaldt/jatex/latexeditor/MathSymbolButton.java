@@ -1,6 +1,8 @@
 package jahuwaldt.jatex.latexeditor;
 
 import java.awt.Insets;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 import javax.swing.JButton;
 import javax.swing.SwingConstants;
 
@@ -11,7 +13,7 @@ import javax.swing.SwingConstants;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: May 11, 2013
- * @version May 14, 2013
+ * @version December 16, 2023
  */
 public class MathSymbolButton extends JButton {
     
@@ -71,13 +73,14 @@ public class MathSymbolButton extends JButton {
      *                      should be positioned in the editor upon completion of this action.
      *                      Pass -1 to not change the caret position.
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public MathSymbolButton(LatexEditorPane editorPane, String latexCommand, String label, String toolTipText, String iconResource, int caretOffset) {
         super(label);
         
         MathSymbolAction action = new MathSymbolAction(editorPane, toolTipText, latexCommand, iconResource, caretOffset);
         setAction(action);
         setHideActionText(true);
-        if (action.icon != null) {
+        if (nonNull(action.icon)) {
             setIcon(action.icon);
         } else
             setText(label);

@@ -37,7 +37,7 @@ import java.util.regex.Pattern;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version May 10, 2013
+ * @version December 16, 2023
  */
 public class LatexScanner {
 
@@ -45,7 +45,7 @@ public class LatexScanner {
     private TeXToken currentToken;
     private final String input;
     private int pos;
-    private static final List<TeXToken> TokenList = new ArrayList<TeXToken>();
+    private static final List<TeXToken> TokenList = new ArrayList<>();
     // TODO should be configurable
     private static final Color BROWN = new Color(128, 128, 0);
     private static final Color MAGENTA = new Color(192, 0, 192);

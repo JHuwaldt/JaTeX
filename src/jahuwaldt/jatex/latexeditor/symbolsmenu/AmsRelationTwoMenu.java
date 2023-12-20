@@ -32,7 +32,7 @@ import jahuwaldt.jatex.latexeditor.LatexEditorPane;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version May 14, 2013
+ * @version December 16, 2023
  */
 public class AmsRelationTwoMenu extends AbstractMathSymbolMenu {
 
@@ -42,6 +42,7 @@ public class AmsRelationTwoMenu extends AbstractMathSymbolMenu {
      *
      * @param editorPane
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public AmsRelationTwoMenu(LatexEditorPane editorPane) {
         super(RESOURCES.getString("AmsRelation2"));
         String iconPath = RESOURCES.getString("iconPath");

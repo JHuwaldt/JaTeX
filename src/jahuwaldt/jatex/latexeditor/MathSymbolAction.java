@@ -44,7 +44,7 @@ import javax.swing.ImageIcon;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version May 14, 2013
+ * @version December 16, 2023
  */
 public class MathSymbolAction extends AbstractAction {
 
@@ -82,6 +82,7 @@ public class MathSymbolAction extends AbstractAction {
      *                      should be positioned in the editor upon completion of this action.
      *                      Pass -1 to not change the caret position.
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public MathSymbolAction(LatexEditorPane editorPane, String label, String latexCommand, String iconResource, int caretOffset) {
         super(label);
 

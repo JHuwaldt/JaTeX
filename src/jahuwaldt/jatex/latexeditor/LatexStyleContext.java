@@ -46,11 +46,11 @@ import javax.swing.text.WrappedPlainView;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version May 10, 2013
+ * @version December 16, 2023
  */
 public class LatexStyleContext extends StyleContext implements ViewFactory {
 
-    private static final Logger log = Logger.getLogger(LatexStyleContext.class.getName());
+    //private static final Logger log = Logger.getLogger(LatexStyleContext.class.getName());
 
     /**
      * ViewFactory method

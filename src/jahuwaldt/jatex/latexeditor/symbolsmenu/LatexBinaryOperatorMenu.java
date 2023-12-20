@@ -32,7 +32,7 @@ import jahuwaldt.jatex.latexeditor.LatexEditorPane;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version May 14, 2013
+ * @version December 16, 2023
  */
 public class LatexBinaryOperatorMenu extends AbstractMathSymbolMenu {
 
@@ -42,6 +42,7 @@ public class LatexBinaryOperatorMenu extends AbstractMathSymbolMenu {
      *
      * @param editorPane
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public LatexBinaryOperatorMenu(LatexEditorPane editorPane) {
         super(RESOURCES.getString("LatexBinaryOperator"));
         String iconPath = RESOURCES.getString("iconPath");

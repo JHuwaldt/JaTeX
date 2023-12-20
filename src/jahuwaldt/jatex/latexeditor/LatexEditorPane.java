@@ -44,7 +44,7 @@ import javax.swing.undo.UndoManager;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Jess Thrysoee, 2006
- * @version October 19, 2015
+ * @version December 16, 2023
  */
 public class LatexEditorPane extends JEditorPane {
 
@@ -60,6 +60,7 @@ public class LatexEditorPane extends JEditorPane {
     /**
      * Creates a new instance of LatexEditorPane
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public LatexEditorPane() {
         setContentType("text/latex");
         setEditorKit(new LatexEditorKit());
@@ -116,7 +117,7 @@ public class LatexEditorPane extends JEditorPane {
     }
 
     private JMenu getSymbolMenu() {
-        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getResourceBundle();
 
         JMenu symbolMenu = new JMenu(resBundle.getString("insertSymbolLabel"));
 
@@ -203,8 +204,9 @@ public class LatexEditorPane extends JEditorPane {
      */
     class UndoAction extends AbstractAction {
 
+        @SuppressWarnings("OverridableMethodCallInConstructor")
         public UndoAction() {
-            super(MDIApplication.getInstance().getResourceBundle().getString("undoItemText"));
+            super(MDIApplication.getResourceBundle().getString("undoItemText"));
             setEnabled(false);
         }
 
@@ -233,8 +235,9 @@ public class LatexEditorPane extends JEditorPane {
      */
     class RedoAction extends AbstractAction {
 
+        @SuppressWarnings("OverridableMethodCallInConstructor")
         public RedoAction() {
-            super(MDIApplication.getInstance().getResourceBundle().getString("redoItemText"));
+            super(MDIApplication.getResourceBundle().getString("redoItemText"));
             setEnabled(false);
         }
 
@@ -279,7 +282,7 @@ public class LatexEditorPane extends JEditorPane {
      * Create Actions
      */
     private void createActions() {
-        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getResourceBundle();
         undoAction = new UndoAction();
         getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_Z, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()), "Undo");
         getActionMap().put(resBundle.getString("undoItemText"), undoAction);
@@ -305,7 +308,7 @@ public class LatexEditorPane extends JEditorPane {
 
     public JMenuItem cutActionTo(JMenuItem menuItem) {
         menuItem.setAction(new LatexEditorKit.CutAction());
-        menuItem.setText(MDIApplication.getInstance().getResourceBundle().getString("cutItemText"));
+        menuItem.setText(MDIApplication.getResourceBundle().getString("cutItemText"));
         menuItem.setMnemonic(KeyEvent.VK_T);
         menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_X, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
         return menuItem;
@@ -313,7 +316,7 @@ public class LatexEditorPane extends JEditorPane {
 
     public JMenuItem copyActionTo(JMenuItem menuItem) {
         menuItem.setAction(new LatexEditorKit.CopyAction());
-        menuItem.setText(MDIApplication.getInstance().getResourceBundle().getString("copyItemText"));
+        menuItem.setText(MDIApplication.getResourceBundle().getString("copyItemText"));
         menuItem.setMnemonic(KeyEvent.VK_C);
         menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
         return menuItem;
@@ -321,7 +324,7 @@ public class LatexEditorPane extends JEditorPane {
 
     public JMenuItem pasteActionTo(JMenuItem menuItem) {
         menuItem.setAction(new LatexEditorKit.PasteAction());
-        menuItem.setText(MDIApplication.getInstance().getResourceBundle().getString("pasteItemText"));
+        menuItem.setText(MDIApplication.getResourceBundle().getString("pasteItemText"));
         menuItem.setMnemonic(KeyEvent.VK_P);
         menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
         return menuItem;

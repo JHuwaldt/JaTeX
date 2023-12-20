@@ -35,7 +35,7 @@ import javax.swing.JMenu;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version May 14, 2013
+ * @version December 16, 2023
  */
 public abstract class AbstractMathSymbolMenu extends JMenu {
 
@@ -82,6 +82,6 @@ public abstract class AbstractMathSymbolMenu extends JMenu {
                 }
             }
         }
-        propertyChange.firePropertyChange("MaxIconWidth", "", Integer.valueOf(maxIconWidth));
+        propertyChange.firePropertyChange("MaxIconWidth", "", maxIconWidth);
     }
 }

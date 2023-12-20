@@ -24,10 +24,12 @@
 
 package jahuwaldt.jatex.latexeditor.symbolsmenu;
 
+import jahuwaldt.jatex.latexeditor.LatexEditorPane;
 import jahuwaldt.jatex.latexeditor.MathSymbolAction;
-import jahuwaldt.jatex.latexeditor.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 import javax.swing.JMenuItem;
 import javax.swing.SwingConstants;
 
@@ -38,7 +40,7 @@ import javax.swing.SwingConstants;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version May 14, 2013
+ * @version December 16, 2023
  */
 public class MathSymbolMenuItem extends JMenuItem implements PropertyChangeListener {
 
@@ -65,6 +67,7 @@ public class MathSymbolMenuItem extends JMenuItem implements PropertyChangeListe
      * @param latexCommand
      * @param iconResource
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public MathSymbolMenuItem(LatexEditorPane editorPane, String label, String latexCommand, String iconResource) {
         action = new MathSymbolAction(editorPane, label, latexCommand, iconResource);
         setAction(action);
@@ -76,7 +79,7 @@ public class MathSymbolMenuItem extends JMenuItem implements PropertyChangeListe
      *
      */
     public int getIconWidth() {
-        if (action.icon == null)
+        if (isNull(action.icon))
             return 0;
         return action.icon.getIconWidth();
     }
@@ -87,8 +90,8 @@ public class MathSymbolMenuItem extends JMenuItem implements PropertyChangeListe
      */
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        if (action.icon != null && "MaxIconWidth".equals(evt.getPropertyName())) {
-            action.icon.setIconWidth(((Integer) evt.getNewValue()).intValue());
+        if (nonNull(action.icon) && "MaxIconWidth".equals(evt.getPropertyName())) {
+            action.icon.setIconWidth(((Integer) evt.getNewValue()));
         }
     }
 }
