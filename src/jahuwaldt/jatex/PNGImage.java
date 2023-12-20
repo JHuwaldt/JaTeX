@@ -25,18 +25,9 @@
 package jahuwaldt.jatex;
 
 import java.awt.image.BufferedImage;
-import java.io.BufferedInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.util.Iterator;
-import javax.imageio.IIOException;
-import javax.imageio.IIOImage;
-import javax.imageio.ImageIO;
-import javax.imageio.ImageReader;
-import javax.imageio.ImageWriter;
+import javax.imageio.*;
 import javax.imageio.metadata.IIOMetadata;
 import javax.imageio.metadata.IIOMetadataNode;
 import javax.imageio.stream.ImageInputStream;
@@ -56,7 +47,7 @@ import org.w3c.dom.ls.LSSerializer;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version January 9, 2015
+ * @version December 16, 2023
  */
 public class PNGImage {
 
@@ -316,13 +307,12 @@ public class PNGImage {
         try {
             String str = gettEXtEntry(LATEX_POINTSIZE);
             return Integer.parseInt(str);
-        } catch (IIOException e) {
-            //  Just use the default of 10 pt
-            return 10;
-        } catch (NumberFormatException e) {
+        } catch (IIOException | NumberFormatException e) {
             //  Just use the default of 10 pt
             return 10;
         }
+        //  Just use the default of 10 pt
+        
     }
 
     /**

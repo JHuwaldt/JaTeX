@@ -42,7 +42,7 @@ import javax.swing.JOptionPane;
  * <p> Modified by: Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version October 19, 2015
+ * @version December 16, 2023
  */
 public class PNGMetaDataHandler {
 
@@ -79,14 +79,14 @@ public class PNGMetaDataHandler {
             res = updateMetaData(pngImage);
             
         } catch (FileNotFoundException ex) {
-            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
-            Window parent = MDIApplication.getInstance().getTopWindow();
+            ResourceBundle resBundle = MDIApplication.getResourceBundle();
+            Window parent = MDIApplication.getTopWindow();
             JOptionPane.showMessageDialog(parent, MessageFormat.format(
                     resBundle.getString("fileNotFoundMsg"), file.getPath()),
                     resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
         } catch (IOException ioex) {
-            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
-            Window parent = MDIApplication.getInstance().getTopWindow();
+            ResourceBundle resBundle = MDIApplication.getResourceBundle();
+            Window parent = MDIApplication.getTopWindow();
             AppUtilities.showException(parent, resBundle.getString("unexpectedTitle"),
                     resBundle.getString("unexpectedMsg"), ioex);
         }
@@ -116,13 +116,13 @@ public class PNGMetaDataHandler {
             res = true;
 
         } catch (IIOException iioex) {
-            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
-            Window parent = MDIApplication.getInstance().getTopWindow();
+            ResourceBundle resBundle = MDIApplication.getResourceBundle();
+            Window parent = MDIApplication.getTopWindow();
             JOptionPane.showMessageDialog(parent, resBundle.getString("unrecognizedImgFormatMsg"),
                     resBundle.getString("unrecognizedImgFormatTitle"), JOptionPane.ERROR_MESSAGE);
         } catch (IOException ioex) {
-            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
-            Window parent = MDIApplication.getInstance().getTopWindow();
+            ResourceBundle resBundle = MDIApplication.getResourceBundle();
+            Window parent = MDIApplication.getTopWindow();
             AppUtilities.showException(parent, resBundle.getString("ioErrorTitle"),
                     resBundle.getString("unexpectedMsg"), ioex);
         }

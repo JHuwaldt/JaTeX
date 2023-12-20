@@ -31,13 +31,7 @@ import java.awt.event.InputEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.IOException;
-import java.util.logging.Logger;
-import javax.swing.JComponent;
-import javax.swing.JMenuItem;
-import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
-import javax.swing.TransferHandler;
-import javax.swing.UIManager;
+import javax.swing.*;
 
 /**
  * A JPanel that displays a PNGImage object.
@@ -45,11 +39,11 @@ import javax.swing.UIManager;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version January 9, 2015
+ * @version December 16, 2023
  */
 public class PNGPanel extends JPanel {
 
-    private static final Logger log = Logger.getLogger(PNGPanel.class.getName());
+    //private static final Logger log = Logger.getLogger(PNGPanel.class.getName());
     private PNGMetaDataHandler pngMetaDataHandler;
     private PNGImage pngImage;
     private Image image;
@@ -58,6 +52,7 @@ public class PNGPanel extends JPanel {
     /**
      * Creates a new instance of a PNGPanel
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public PNGPanel() {
         setBackground(UIManager.getColor("Label.background"));
 

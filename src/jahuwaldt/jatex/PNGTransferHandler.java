@@ -27,11 +27,7 @@ package jahuwaldt.jatex;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
@@ -51,7 +47,7 @@ import javax.swing.TransferHandler;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version January 9, 2015
+ * @version December 16, 2023
  */
 @SuppressWarnings("StaticNonFinalUsedInInitialization")
 class PNGTransferHandler extends TransferHandler implements Transferable {
@@ -163,8 +159,7 @@ class PNGTransferHandler extends TransferHandler implements Transferable {
                     return true;
                 }
             }
-        } catch (UnsupportedFlavorException ignored) {
-        } catch (IOException ignored) {
+        } catch (UnsupportedFlavorException | IOException ignored) {
         }
 
         return false;
@@ -217,7 +212,7 @@ class PNGTransferHandler extends TransferHandler implements Transferable {
         if (mFlavorPNG.equals(flavor)) {
             return new ByteArrayInputStream(mImage.getBytes());
         } else if (mFlavorFileList.equals(flavor)) {
-            List<File> fileList = new ArrayList<File>(1);
+            List<File> fileList = new ArrayList<>(1);
             fileList.add(mImage.getFile());
             return fileList;
         } else if (mFlavorURI.equals(flavor)) {

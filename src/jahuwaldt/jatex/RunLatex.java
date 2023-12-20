@@ -35,7 +35,7 @@ import java.util.*;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version October 10, 2020
+ * @version December 16, 2023
  */
 @SuppressWarnings("StaticNonFinalUsedInInitialization")
 public class RunLatex {
@@ -54,7 +54,7 @@ public class RunLatex {
         }
     }
 
-    private final ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+    private final ResourceBundle resBundle = MDIApplication.getResourceBundle();
     private final AppPreferences preferences;
     private final ProcessBuilder processBuilder;
     private InputHandler inputHandler;
