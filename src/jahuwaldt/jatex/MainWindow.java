@@ -52,7 +52,7 @@ import javax.swing.*;
  * Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 10, 2013
- * @version December 20, 2023
+ * @version December 22, 2023
  */
 public class MainWindow extends JFrame {
 
@@ -95,7 +95,7 @@ public class MainWindow extends JFrame {
         this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 
         //  Save a reference to the application instance.
-        prefs = (AppPreferences)MDIApplication.getPreferences();
+        prefs = (AppPreferences)MDIApplication.getInstance().getPreferences();
 
         //  Define the objects we need.
         _pngPanel = new PNGPanel();
@@ -247,7 +247,7 @@ public class MainWindow extends JFrame {
      * @param theData The time line data being plotted.
      */
     private void layoutDisplay() throws NoSuchMethodException {
-        ResourceBundle resBundle = MDIApplication.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
         // Layout the main application window's user interface.
         //  Create a center topPanel that shows the equation text, the rendered equation, and a palette of options.
@@ -359,7 +359,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for common equation elements.
      */
     private Container createCommonPalette() {
-        ResourceBundle resBundle = MDIApplication.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel = Box.createVerticalBox();
@@ -454,7 +454,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for Greek letters.
      */
     private Container createGreekPalette() {
-        ResourceBundle resBundle = MDIApplication.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel = Box.createVerticalBox();
@@ -536,7 +536,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for binary equation elements.
      */
     private Container createBinaryPalette() {
-        ResourceBundle resBundle = MDIApplication.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel = Box.createVerticalBox();
@@ -609,7 +609,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for relation equation elements.
      */
     private Container createRelationPalette() {
-        ResourceBundle resBundle = MDIApplication.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel = Box.createVerticalBox();
@@ -674,7 +674,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for relation equation elements.
      */
     private Container createArrowsPalette() {
-        ResourceBundle resBundle = MDIApplication.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel = Box.createVerticalBox();
@@ -734,7 +734,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for misc. equation elements.
      */
     private Container createMiscPalette() {
-        ResourceBundle resBundle = MDIApplication.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel = Box.createVerticalBox();
@@ -859,7 +859,7 @@ public class MainWindow extends JFrame {
      * Method that creates a palette of options for misc. equation elements.
      */
     private Container createAccentsPalette() {
-        ResourceBundle resBundle = MDIApplication.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         String imgPath = resBundle.getString("btnImagePath");
 
         Box panel1 = Box.createVerticalBox();
@@ -926,7 +926,7 @@ public class MainWindow extends JFrame {
      * Initializes the menus associated with this window.
      */
     private JMenuBar createMenuBar() throws NoSuchMethodException {
-        ResourceBundle resBundle = MDIApplication.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
         JMenuBar menuBar = new JMenuBar();
 
@@ -1146,7 +1146,7 @@ public class MainWindow extends JFrame {
 
             @Override
             protected void done() {
-                ResourceBundle resBundle = MDIApplication.getResourceBundle();
+                ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
                 if (nonNull(exception)) {
                     AppUtilities.showException(null, resBundle.getString("latexRunErrorTitle"), "", exception);
 
@@ -1183,13 +1183,13 @@ public class MainWindow extends JFrame {
             return;
         }
 
-        ResourceBundle resBundle = MDIApplication.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
         //  Get the file name filter to use.
         FilenameFilter filter = MDIApplication.getFilenameFilter();
 
         //  Build the directory and filename to prompt the user with.
-        String dir = MDIApplication.getPreferences().getLastPath();
+        String dir = MDIApplication.getInstance().getPreferences().getLastPath();
         String fileName = resBundle.getString("defaultFileName");
 
         //  Ask the user to select a file for saving.
@@ -1225,13 +1225,13 @@ public class MainWindow extends JFrame {
      * @param event The event that caused this method to be called.
      */
     public void handleOpen(ActionEvent event) {
-        ResourceBundle resBundle = MDIApplication.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
         //  Get the file name filter to use.
         FilenameFilter filter = MDIApplication.getFilenameFilter();
 
         //  Build the directory and filename to prompt the user with.
-        String dir = MDIApplication.getPreferences().getLastPath();
+        String dir = MDIApplication.getInstance().getPreferences().getLastPath();
         File file = AppUtilities.selectFile(this, FileDialog.LOAD, resBundle.getString("fileDialogLoad"),
                 dir, null, filter);
         if (isNull(file)) {

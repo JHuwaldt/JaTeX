@@ -23,7 +23,7 @@ import javax.swing.event.HyperlinkListener;
  * <p> Modified by: Joseph A. Huwaldt   </p>
  * 
  * @author Joseph A. Huwaldt, Date: May 10, 2013
- * @version December 16, 2023
+ * @version December 22, 2023
  */
 public class AppGUI extends MDIApplication {
 
@@ -211,7 +211,7 @@ public class AppGUI extends MDIApplication {
         PreferencesHandler handler = new PreferencesHandler() {
             @Override
             public void handlePreferences(PreferencesEvent e) {
-                MDIApplication.getPreferences().showPreferenceDialog();
+                MDIApplication.getInstance().getPreferences().showPreferenceDialog();
             }
         };
         return handler;

@@ -28,7 +28,7 @@ import javax.swing.*;
  * Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 10, 2013
- * @version December 16, 2023
+ * @version December 22, 2023
  */
 public class AppPreferences implements jahuwaldt.swing.Preferences {
 
@@ -300,8 +300,8 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
 
         @SuppressWarnings("OverridableMethodCallInConstructor")
         PrefsDialog() throws NoSuchMethodException {
-            super(null, MDIApplication.getResourceBundle().getString("prefsPanelTitle"), false);
-            ResourceBundle resBundle = MDIApplication.getResourceBundle();
+            super(null, MDIApplication.getInstance().getResourceBundle().getString("prefsPanelTitle"), false);
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
             //  Layout the dialog window.
             Container cp = this.getContentPane();
@@ -502,7 +502,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
                     if (file.exists())
                         AppPreferences.this.set(prefKey, path);
                     else {
-                        ResourceBundle resBundle = MDIApplication.getResourceBundle();
+                        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
                         JOptionPane.showMessageDialog(PrefsDialog.this,
                                 MessageFormat.format(resBundle.getString("pathDoesntExit"), prefKey),
                                 resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
@@ -518,7 +518,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
                     if (file.exists())
                         AppPreferences.this.set(prefKey, path);
                     else {
-                        ResourceBundle resBundle = MDIApplication.getResourceBundle();
+                        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
                         JOptionPane.showMessageDialog(PrefsDialog.this,
                                 MessageFormat.format(resBundle.getString("pathDoesntExit"), prefKey),
                                 resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
@@ -562,7 +562,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
          * @param filter The file name filter to use or <code>null</code> for none.
          */
         public void doChooseFile(String prefKey, JTextField tf, String msg, ExtFilenameFilter filter) {
-            ResourceBundle resBundle = MDIApplication.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
             try {
                 String path = AppPreferences.this.get(prefKey);
