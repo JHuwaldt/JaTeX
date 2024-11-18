@@ -993,7 +993,7 @@ public class MainWindow extends JFrame {
         //  Add a Quit handler to ask the user if they want to save unsaved changes before quitting.
         MDIApplication.setQuitHandler(new QuitHandler() {
             @Override
-            public void handleQuitRequestWith​(QuitEvent e, QuitResponse response) {
+            public void handleQuitRequestWith(QuitEvent e, QuitResponse response) {
                 MDIApplication.handleQuit(e, response);
             }
         });
