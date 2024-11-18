@@ -39,7 +39,7 @@ public class AppGUI extends MDIApplication {
         // Set the system look and feel to hide that hideous Java LAF.
         AppUtilities.setSystemLAF();
 
-        // MacOS X users like the menu bar to be at the top of the screen.
+        // MacOS users like the menu bar to be at the top of the screen.
         // This does nothing on non-MacOS platforms.
         System.setProperty("apple.laf.useScreenMenuBar", "true");
         
@@ -267,7 +267,7 @@ public class AppGUI extends MDIApplication {
         //  Add a Quit handler to ask the user if they want to save unsaved changes before quitting.
         setQuitHandler(new QuitHandler() {
             @Override
-            public void handleQuitRequestWith​(QuitEvent e, QuitResponse response) {
+            public void handleQuitRequestWith(QuitEvent e, QuitResponse response) {
                 handleQuit(e, response);
             }
         });
