@@ -1,7 +1,7 @@
 README for:  JaTeX
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.0.2
-Date:  December 20, 2023
+Version:  1.0.2b
+Date:  February 5, 2025
 Web site:  http://thehuwaldtfamily.org/java/Applications/JaTeX/JaTeX.html
 
 
@@ -16,6 +16,9 @@ If you are a MacOS X user, you may want to check out LaTeXiT (http://www.chachat
 
 
 Revision History:
+Version 1.0.2b	05-FEB-2025
+* Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged. 
+
 Version 1.0.2	20-DEC-2023
 * Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
 * Modified MacOS application bundle to work better on modern versions of MacOS.
@@ -31,7 +34,7 @@ Version 1.0.0	10-JAN-2015
 
 Legal notice:
 JaTeX -- The TeX equation typesetting program.
-Copyright (C) 2013-2023  Joseph A. Huwaldt <jhuwaldt@mac.com>
+Copyright (C) 2013-2025  Joseph A. Huwaldt <jhuwaldt@mac.com>
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
