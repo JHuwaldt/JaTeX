@@ -43,11 +43,9 @@ mkdir $DEST_DIR/dist
 cp dist/JaTeX.jar $DEST_DIR/dist/.
 cp -r dist/JaTeX.app $DEST_DIR/dist/.
 mkdir $DEST_DIR/Third_Party
-cp -r ../MyJavaLib/universalJavaApplicationStub-mod $DEST_DIR/Third_Party/.
-rm -r $DEST_DIR/Third_Party/universalJavaApplicationStub-mod/arm64
-rm -r $DEST_DIR/Third_Party/universalJavaApplicationStub-mod/x86_64
-rm -r $DEST_DIR/Third_Party/universalJavaApplicationStub-mod/universalJavaApplicationStub
+cp -r ../MyJavaLib/NativeJavaApplicationStub $DEST_DIR/Third_Party/.
 cp -r ../MyJavaLib/universal_jre-main $DEST_DIR/Third_Party/.
+cp -r ../MyJavaLib/JarBundler-master $DEST_DIR/Third_Party/.
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null
 zip -9 -r $DEST_FILE_PFX $DEST_FILE_PFX

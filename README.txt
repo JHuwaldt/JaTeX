@@ -1,7 +1,7 @@
 README for:  JaTeX
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.0.2b
-Date:  February 5, 2025
+Version:  1.0.2c
+Date:  November 26, 2026
 Web site:  http://thehuwaldtfamily.org/java/Applications/JaTeX/JaTeX.html
 
 
@@ -16,6 +16,9 @@ If you are a MacOS X user, you may want to check out LaTeXiT (http://www.chachat
 
 
 Revision History:
+Version 1.0.2c	26-NOV-2026
+* Fixed an issue with running on MacOS 27.2. Other OS versions are unchanged. 
+
 Version 1.0.2b	05-FEB-2025
 * Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged. 
 
