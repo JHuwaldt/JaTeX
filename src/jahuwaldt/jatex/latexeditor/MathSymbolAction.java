@@ -44,7 +44,7 @@ import javax.swing.ImageIcon;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version December 16, 2023
+ * @version December 23, 2026
  */
 public class MathSymbolAction extends AbstractAction {
 
@@ -137,13 +137,13 @@ public class MathSymbolAction extends AbstractAction {
         }
 
         @Override
-        public void paintIcon(Component c, Graphics g, int x_ignored, int y) {
+        public void paintIcon(Component c, Graphics g, int x, int y) {
             if (image != null) {
-                // center image
-                int x = (width - image.getWidth(null)) / 2 + 4;
+                // Center the image in the space given to the icon.
+                int left = x + (width - image.getWidth(null)) / 2;
                 //y = (height - image.getHeight(null))/2;
                 // Paint a PNG having translucency information.
-                g.drawImage(image, x, y, null);
+                g.drawImage(image, left, y, null);
             }
         }
 
