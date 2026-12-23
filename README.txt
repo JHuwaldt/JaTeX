@@ -37,7 +37,7 @@ Version 1.0.0	10-JAN-2015
 
 Legal notice:
 JaTeX -- The TeX equation typesetting program.
-Copyright (C) 2013-2025  Joseph A. Huwaldt <jhuwaldt@mac.com>
+Copyright (C) 2013-2026  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
@@ -53,9 +53,3 @@ Some of the code for this program is protected by the Apache License (http://ant
 The source code for this program is available for download here:
 http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
-Feel free to contact me if you have any problems or questions about this program.
-
-Ad astra,
-
-Joseph A. Huwaldt
-jhuwaldt@mac.com
