@@ -1,0 +1,13 @@
+# Build output
+/bin/
+/bin-test/
+/build/
+/jars/
+/dist/
+
+# NetBeans project files (not used by the ant build)
+/nbproject/
+/nbbuild.xml
+
+# macOS
+.DS_Store
