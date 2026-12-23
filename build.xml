@@ -75,6 +75,7 @@
         </javac>
         <java classname="org.junit.platform.console.ConsoleLauncher" fork="true" failonerror="true">
             <jvmarg value="-Dapple.awt.UIElement=true"/>
+            <!-- Run as on Windows, to catch code that depends on the platform character set. -->
             <jvmarg value="-Dfile.encoding=windows-1252"/>
             <jvmarg value="-Djava.util.prefs.PreferencesFactory=jahuwaldt.jatex.MemoryPreferencesFactory"/>
             <classpath>
