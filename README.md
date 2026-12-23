@@ -1,4 +1,4 @@
-<img src="art/JaTeX_Icon.png" alt="JaTeX icon" width="128">
+<img src="art/JaTeX_Icon.png" alt="JaTeX icon" width="200">
 
 # JaTeX
 
