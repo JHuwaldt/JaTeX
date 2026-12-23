@@ -55,7 +55,6 @@ cp dist/JaTeX.jar $DEST_DIR/dist/.
 cp -R dist/"JaTeX.app" $DEST_DIR/dist/.
 mkdir $DEST_DIR/Third_Party
 cp -r ../MyJavaLib/NativeJavaApplicationStub $DEST_DIR/Third_Party/.
-cp -r ../MyJavaLib/universal_jre-main $DEST_DIR/Third_Party/.
 cp -r ../MyJavaLib/JarBundler-master $DEST_DIR/Third_Party/.
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null
