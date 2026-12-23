@@ -37,10 +37,6 @@ ant clean install  # full rebuild
 - `PNGImage` reads and writes the image with its metadata (tEXt, plus iTXt for text outside Latin-1); `PNGMetaDataHandler` moves the equation and settings in and out of it. The key names are shared with Laeqed, so don't change them. `PNGTransferHandler` does drag, drop and clipboard.
 - UI strings are `MessageFormat` strings in `resources/appStrings.properties` and the `.properties` files beside the classes, so a literal apostrophe in a formatted string must be doubled.
 
-## `src/jahuwaldt/**` outside `jatex/` is a synchronized copy of the shared library
-
-It is a subset of `/Users/jhuwaldt/Programming/Java/jahuwaldt-java-lib` (a separate git repository). Fix bugs in the library and copy the file here (the `synch-java-lib` skill does this; this project has `src/jahuwaldt`, not `java/src`), never edit only one side. `src/jahuwaldt/jatex/**` is this project's own code.
-
 ## Licenses
 
 JaTeX's own files are GPL v3 or later. Several files derive from Laeqed and keep Jess Thrysoee's MIT notice, which must stay.
