@@ -119,11 +119,6 @@ class PaletteTest {
         for (MathSymbolAction action : actions)
             commands.add((String)TestSupport.field(action, "latexCommand"));
 
-        //  These need an extra package or only work in the preamble or an align
-        //  environment, none of which the default settings provide.
-        for (String command : new String[]{"\\accentedsymbol", "\\eucal", "\\intertext"})
-            assertTrue(commands.remove(command), command);
-
         //  Typeset them all in one document, then use the line numbers of any errors
         //  to find the commands at fault.
         List<String> lines = new ArrayList<>();

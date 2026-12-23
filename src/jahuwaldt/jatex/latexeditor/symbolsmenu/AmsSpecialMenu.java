@@ -50,7 +50,6 @@ public class AmsSpecialMenu extends AbstractMathSymbolMenu {
         add(new MathSymbolMenuItem(editorPane, "\\nobreakdash", null));
         add(new MathSymbolMenuItem(editorPane, "\\leftroot", null));
         add(new MathSymbolMenuItem(editorPane, "\\uproot", null));
-        add(new MathSymbolMenuItem(editorPane, "\\accentedsymbol", null));
         add(new MathSymbolMenuItem(editorPane, "\\xleftarrow{ }", "\\xleftarrow{}", iconPath + "xleftarrow.png"));
         add(new MathSymbolMenuItem(editorPane, "\\xrightarrow{ }", "\\xrightarrow{}", iconPath + "xrightarrow.png"));
         add(new MathSymbolMenuItem(editorPane, "\\overset{ }{ }", "\\overset{}{}", iconPath + "overset.png"));
@@ -62,10 +61,8 @@ public class AmsSpecialMenu extends AbstractMathSymbolMenu {
         add(new MathSymbolMenuItem(editorPane, "\\dbinom{ }{ }", "\\dbinom{}{}", iconPath + "dbinom.png"));
         add(new MathSymbolMenuItem(editorPane, "\\tbinom{ }{ }", "\\tbinom{}{}", iconPath + "tbinom.png"));
         add(new MathSymbolMenuItem(editorPane, "\\smash", null));
-        add(new MathSymbolMenuItem(editorPane, "\\eucal", null));
         add(new MathSymbolMenuItem(editorPane, "\\boldsymbol{ }", "\\boldsymbol{}", iconPath + "boldsymbol.png"));
         add(new MathSymbolMenuItem(editorPane, "\\text{ }", "\\text{}", iconPath + "text.png"));
-        add(new MathSymbolMenuItem(editorPane, "\\intertext", null));
         add(new MathSymbolMenuItem(editorPane, "\\substack", null));
         add(new MathSymbolMenuItem(editorPane, "\\subarray", "\\begin{subarray}{c}  \\end{subarray}", null));
         add(new MathSymbolMenuItem(editorPane, "\\sideset", null));

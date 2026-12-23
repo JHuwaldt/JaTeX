@@ -82,6 +82,7 @@ Version 1.1.0	23-DEC-2026
 * Fixed dragging, dropping, copying and pasting problems, including dropping files on Linux.
 * The 10 pt font size is now rendered to the same scale as the other sizes, so it is smaller than it was in earlier versions.
 * Fixed several symbol buttons that did not typeset, and corrected a number of tool tips.
+* Removed the \accentedsymbol, \eucal and \intertext menu items, which do not typeset with the default settings.
 * Fixed closing windows not releasing them, which could keep the program running after the last window was closed.
 * Changed the license to the GNU General Public License version 3 or later.
 
