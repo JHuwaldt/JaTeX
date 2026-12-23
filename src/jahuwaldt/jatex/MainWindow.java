@@ -1,7 +1,7 @@
 /*
  *  MainWindow  -- The main application window for the JaTeX program.
  *
- *  Copyright (C) 2013-2023, Joseph A. Huwaldt
+ *  Copyright (C) 2013-2026, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -27,8 +27,10 @@ import java.awt.*;
 import java.awt.desktop.QuitEvent;
 import java.awt.desktop.QuitHandler;
 import java.awt.desktop.QuitResponse;
+import java.beans.PropertyChangeListener;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
 import java.io.File;
@@ -50,7 +52,7 @@ import javax.swing.*;
  * Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 10, 2013
- * @version December 22, 2023
+ * @version December 23, 2026
  */
 public class MainWindow extends JFrame {
 
@@ -71,6 +73,9 @@ public class MainWindow extends JFrame {
 
     //  The list containing the font size selection.
     private JComboBox _fontSizeList;
+
+    //  Keeps the font size display up to date.
+    private PropertyChangeListener _pointSizeListener;
 
     //  The controls that run LaTeX, and whether it is running now.
     private JButton _typesetButton;
@@ -128,11 +133,12 @@ public class MainWindow extends JFrame {
         _latexEditorPane.addSymbolsMenu();
         _latexEditorPane.symbolsMenuTo(_editMenu, 6);
 
-        //  Register a quit listener so that the user can save unsaved changes before the application quits.
-        MDIApplication.addQuitListener(new QuitListener() {
+        //  Release this window when it is closed.
+        addWindowListener(new WindowAdapter() {
             @Override
-            public boolean quit() {
-                return handleQuit();
+            public void windowClosed(WindowEvent e) {
+                prefs.removePropertyChangeListener(_pointSizeListener);
+                disposeHiddenWindows();
             }
         });
 
@@ -144,6 +150,38 @@ public class MainWindow extends JFrame {
 
         //  Have the editor field request the focus.
         _latexEditorPane.requestFocusInWindow();
+    }
+
+    /**
+     * When the last visible window closes, dispose of hidden windows (such as the
+     * preferences dialog) so that the program can exit.
+     */
+    private void disposeHiddenWindows() {
+        for (Window window : Window.getWindows()) {
+            if (window != this && window.isVisible())
+                return;
+        }
+        for (Window window : Window.getWindows()) {
+            if (window != this)
+                window.dispose();
+        }
+    }
+
+    /**
+     * Returns true if nothing has been typed or shown in this window.
+     */
+    boolean isBlank() {
+        return isNull(_pngPanel.getPNGImage()) && _latexEditorPane.getText().trim().isEmpty();
+    }
+
+    /**
+     * Show the equation in a PNG file in this window.
+     *
+     * @param file The PNG image file to read.
+     * @return Returns false if the file could not be read.
+     */
+    boolean open(File file) {
+        return _pngMetaDataHandler.updateMetaData(file);
     }
 
     /**
@@ -194,7 +232,8 @@ public class MainWindow extends JFrame {
         editorScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
 
         //  A split pane with the editor on top and the rendering on the bottom.
-        JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, true, editorScrollPane, _pngPanel);
+        JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, true, editorScrollPane,
+                new JScrollPane(_pngPanel));
         splitPane.setDividerLocation(0.5);
         centerPanel.add(splitPane);
 
@@ -225,14 +264,12 @@ public class MainWindow extends JFrame {
         });
 
         //  Change the combo-box display if the preferences are changed elsewhere.
-        prefs.addPropertyChangeListener(new java.beans.PropertyChangeListener() {
-            @Override
-            public void propertyChange(java.beans.PropertyChangeEvent evt) {
-                if ("PointSize".equals(evt.getPropertyName())) {
-                    updateFontPointSizeDisplay();
-                }
+        _pointSizeListener = evt -> {
+            if ("PointSize".equals(evt.getPropertyName())) {
+                updateFontPointSizeDisplay();
             }
-        });
+        };
+        prefs.addPropertyChangeListener(_pointSizeListener);
 
         comboBox.add(_fontSizeList);
         comboBox.add(new JLabel(resBundle.getString("fontSizeUnit")));
@@ -466,7 +503,7 @@ public class MainWindow extends JFrame {
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\mp", "minus or plus", imgPath + "mp.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\times", "times multiplication", imgPath + "times.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\div", "division", imgPath + "div.png"));
-        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\ast", "asterix", imgPath + "ast.png"));
+        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\ast", "asterisk", imgPath + "ast.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\star", "star", imgPath + "star.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\circ", "circle", imgPath + "circ.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\bullet", "bullet or solid circle", imgPath + "bullet.png"));
@@ -490,7 +527,7 @@ public class MainWindow extends JFrame {
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\lhd", "normal subgroup of", imgPath + "lhd.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\rhd", "contains as normal subgroup", imgPath + "rhd.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\unlhd", "normal subgroup of or equals to", imgPath + "unlhd.png"));
-        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\unrhd", "contains as normal subgoup or equal to", imgPath + "unrhd.png"));
+        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\unrhd", "contains as normal subgroup or equal to", imgPath + "unrhd.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\oplus", "circled plus", imgPath + "oplus.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\ominus", "circled minus", imgPath + "ominus.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\otimes", "circled times", imgPath + "otimes.png"));
@@ -537,7 +574,7 @@ public class MainWindow extends JFrame {
 
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\leq", "less than or equal to", imgPath + "leq.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\geq", "greater than or equal to", imgPath + "geq.png"));
-        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\prec", "preceeds", imgPath + "prec.png"));
+        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\prec", "precedes", imgPath + "prec.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\succ", "succeeds", imgPath + "succ.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\preceq", "precedes or equals", imgPath + "preceq.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\succeq", "succeeds or equals", imgPath + "succeq.png"));
@@ -568,8 +605,8 @@ public class MainWindow extends JFrame {
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\perp", "perpendicular", imgPath + "perp.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\mid", "middle", imgPath + "mid.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\parallel", "parallel", imgPath + "parallel.png"));
-        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\bowtie", "normal subgroup of", imgPath + "bowtie.png"));
-        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\Join", "normal subgroup of", imgPath + "Join.png"));
+        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\bowtie", "bowtie", imgPath + "bowtie.png"));
+        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\Join", "join", imgPath + "Join.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\smile", "smile", imgPath + "smile.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\frown", "frown", imgPath + "frown.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\propto", "proportional to", imgPath + "propto.png"));
@@ -618,7 +655,7 @@ public class MainWindow extends JFrame {
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\leadsto", "leads to", imgPath + "leadsto.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\Longleftarrow", "long left double arrow", imgPath + "longleftdarrow.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\Longrightarrow", "long right double arrow", imgPath + "longrightdarrow.png"));
-        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\Longleftrightarrow", "long right double arrow", imgPath + "longleftrightdarrow.png"));
+        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\Longleftrightarrow", "long double left-right arrow", imgPath + "longleftrightdarrow.png"));
         topPanel.add(createButtonPlaceHolder());
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\Uparrow", "up double arrow", imgPath + "updarrow.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\Downarrow", "down double arrow", imgPath + "downdarrow.png"));
@@ -690,7 +727,7 @@ public class MainWindow extends JFrame {
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\backslash", "backslash", imgPath + "backslash.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\infty", "infinity", imgPath + "infty.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\Box", "box", imgPath + "Box.png"));
-        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\Diamond", "box", imgPath + "bigDiamond.png"));
+        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\Diamond", "diamond", imgPath + "bigDiamond.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\triangle", "triangle", imgPath + "triangle.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\clubsuit", "club card suit", imgPath + "clubsuit.png"));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\diamondsuit", "diamond card suit", imgPath + "diamondsuit.png"));
@@ -724,7 +761,7 @@ public class MainWindow extends JFrame {
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\cosh", "cosh", "hyperbolic cosine", null));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\csc", "csc", "cosecant", null));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\exp", "exp", "exponential", null));
-        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\ker", "ker", "the kernal of the linear operator", null));
+        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\ker", "ker", "the kernel of the linear operator", null));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\min", "min", "the minimum of", null));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\max", "max", "the maximum of", null));
 
@@ -742,7 +779,7 @@ public class MainWindow extends JFrame {
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\tanh", "tanh", "hyperbolic tangent", null));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\det", "det", "determinant", null));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\hom", "hom", "the set of homomorphisms", null));
-        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\lim_{\\to }", "lim", "the set of homomorphisms", null, 6));
+        topPanel.add(new MathSymbolButton(_latexEditorPane, "\\lim_{\\to }", "lim", "limit", null, 6));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\sup", "sup", "the least upper bound of", null));
         topPanel.add(new MathSymbolButton(_latexEditorPane, "\\sec", "sec", "secant", null));
 
@@ -788,19 +825,19 @@ public class MainWindow extends JFrame {
         JPanel leftPanel = new JPanel(new SpringLayout());
         panel.add(leftPanel);
 
-        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\oe", "combined oe", imgPath + "oe.png"));
-        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\OE", "combined OE", imgPath + "capOE.png"));
+        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\mbox{\\oe}", "combined oe", imgPath + "oe.png"));
+        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\mbox{\\OE}", "combined OE", imgPath + "capOE.png"));
         leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\mbox{\\aa}", "lower case \"a\" with a circle over it", imgPath + "aa.png"));
-        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\mbox{\\AA}", "Angestrom unit", imgPath + "capAA.png"));
+        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\mbox{\\AA}", "Angstrom unit", imgPath + "capAA.png"));
 
-        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\ae", "combined ae", imgPath + "ae.png"));
-        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\AE", "combined AE", imgPath + "capAE.png"));
+        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\mbox{\\ae}", "combined ae", imgPath + "ae.png"));
+        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\mbox{\\AE}", "combined AE", imgPath + "capAE.png"));
         leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\mbox{\\l}", "lower case \"l\" with a line through it", imgPath + "slashl.png"));
-        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\L", "capital \"L\" with a line through it", imgPath + "capslashL.png"));
+        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\mbox{\\L}", "capital \"L\" with a line through it", imgPath + "capslashL.png"));
 
-        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\O", "slash O", imgPath + "capslashO.png"));
-        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\o", "slash o", imgPath + "slasho.png"));
-        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\ss", "sharp \"S\"", imgPath + "ss.png"));
+        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\mbox{\\O}", "slash O", imgPath + "capslashO.png"));
+        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\mbox{\\o}", "slash o", imgPath + "slasho.png"));
+        leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\mbox{\\ss}", "sharp \"S\"", imgPath + "ss.png"));
         leftPanel.add(new MathSymbolButton(_latexEditorPane, "\\Bbbk", "an outlined \"k\"", imgPath + "Bbbk.png"));
 
         //  Configure the spring layout for the topPanel.
@@ -1023,15 +1060,6 @@ public class MainWindow extends JFrame {
      */
     public void handleClose(ActionEvent event) {
         this.dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING));
-    }
-
-    /**
-     * Method called by the quit listener when the application has been asked to quit.
-     * Returns true if the quit should be canceled, or false if continuing with quitting
-     * the application is fine.
-     */
-    private boolean handleQuit() {
-        return false;
     }
 
     /**

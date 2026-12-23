@@ -128,14 +128,10 @@
             <lsenvironment name="JAVA_HOME"
                            value="Contents/jre/${jre_name}/Contents/Home"/>
         
-            <!-- Associate document types with this application -->
-            <!-- can add: iconFile="icons/Hello Document.icns" -->
-            <!--
-            <documenttype name="Hello save file"
-                          extensions="ext"
-                          bundle="true"
-                          role="Editor"/>
-            -->
+            <!-- Let the application open the PNG files that it creates -->
+            <documenttype name="PNG image"
+                          extensions="png"
+                          role="Viewer"/>
         </jarbundler>
         
         <!-- copy any localizations -->

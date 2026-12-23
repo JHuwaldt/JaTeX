@@ -2,9 +2,12 @@ package jahuwaldt.jatex;
 
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.swing.*;
+import java.awt.FileDialog;
 import java.awt.Frame;
+import java.awt.Window;
 import java.awt.desktop.*;
 import java.awt.event.ActionEvent;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.StringWriter;
@@ -12,6 +15,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 import java.util.ResourceBundle;
 import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
@@ -23,7 +27,7 @@ import javax.swing.event.HyperlinkListener;
  * <p> Modified by: Joseph A. Huwaldt   </p>
  * 
  * @author Joseph A. Huwaldt, Date: May 10, 2013
- * @version December 22, 2023
+ * @version December 23, 2026
  */
 public class AppGUI extends MDIApplication {
 
@@ -66,6 +70,12 @@ public class AppGUI extends MDIApplication {
         //  window open.  This is standard MacOS behavior and will do nothing on other platforms.
         setFramelessJMenuBar(menuBar);
         
+        //  Open files that are double-clicked or dropped on the application icon.
+        setOpenFileHandler(e -> {
+            for (File file : e.getFiles())
+                openFile(file);
+        });
+        
     }
 
     //-----------------------------------------------------------------------------------
@@ -100,6 +110,40 @@ public class AppGUI extends MDIApplication {
     }
 
     /**
+     * Handle the user choosing "Open..." from the File menu when no window is open.
+     *
+     * @param event The event that caused this method to be called.
+     */
+    public void handleOpen(ActionEvent event) {
+        File file = AppUtilities.selectFile(null, FileDialog.LOAD,
+                getResourceBundle().getString("fileDialogLoad"),
+                getPreferences().getLastPath(), null, getFilenameFilter());
+        if (nonNull(file))
+            openFile(file);
+    }
+
+    /**
+     * Show the equation in a PNG file in a blank window, creating one if necessary.
+     *
+     * @param file The PNG image file to open.
+     */
+    public void openFile(File file) {
+        MainWindow window = null;
+        for (Window w : Window.getWindows()) {
+            if (w instanceof MainWindow && w.isVisible() && ((MainWindow)w).isBlank()) {
+                window = (MainWindow)w;
+                break;
+            }
+        }
+        if (isNull(window))
+            window = (MainWindow)handleNew(null);
+        if (nonNull(window)) {
+            window.open(file);
+            window.toFront();
+        }
+    }
+
+    /**
      * Create an about handler for use in this application.
      * 
      * @return The about menu item for this program.
@@ -108,7 +152,7 @@ public class AppGUI extends MDIApplication {
 
         AboutHandler about = new AboutHandler() {
             @Override
-            public void handleAbout​(AboutEvent e) {
+            public void handleAbout(AboutEvent e) {
                 ResourceBundle resBundle = getResourceBundle();
 
                 //  Load in the application's icon image.
@@ -236,7 +280,7 @@ public class AppGUI extends MDIApplication {
         row = new String[3];
         row[0] = resBundle.getString("openItemText");
         row[1] = resBundle.getString("openItemKey");
-        row[2] = null;
+        row[2] = "handleOpen";
         menuStrings.add(row);
         menuStrings.add(new String[3]);  //  Blank line
         row = new String[3];

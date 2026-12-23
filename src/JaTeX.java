@@ -7,6 +7,7 @@ import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.Preferences;
 import java.awt.Frame;
+import java.io.File;
 import java.util.Locale;
 import java.util.ResourceBundle;
 import javax.swing.SwingUtilities;
@@ -17,7 +18,7 @@ import javax.swing.SwingUtilities;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 10, 2013
- * @version December 16, 2023
+ * @version December 23, 2026
  */
 public class JaTeX implements MainApp {
 
@@ -39,7 +40,7 @@ public class JaTeX implements MainApp {
     /**
      * Entry point for this application. This is where it starts up from.
      *
-     * @param args Command line arguments for the program (ignored).
+     * @param args Command line arguments for the program: PNG files to open.
      */
     public static void main(String[] args) {
         // All code that creates or interacts with Swing components must run on the
@@ -49,7 +50,7 @@ public class JaTeX implements MainApp {
             public void run() {
                 try {
                     // Create an instance of our application.
-                    new JaTeX();
+                    new JaTeX(args);
 
                 } catch (Throwable e) {
                     e.printStackTrace();
@@ -65,9 +66,10 @@ public class JaTeX implements MainApp {
     /**
      * Constructor for our application that displays the GUI.
      *
+     * @param args PNG files to open.
      * @throws java.lang.Exception if there is any problem getting started.
      */
-    public JaTeX() throws Exception {
+    public JaTeX(String[] args) throws Exception {
 
         //  Create the MDIApplication.
         guiApp = new AppGUI(RESBUNDLE);
@@ -86,6 +88,12 @@ public class JaTeX implements MainApp {
         Frame window = new MainWindow(title);
         window.setVisible(true);
         MDIApplication.addWindow(window);
+
+        //  Open any files named on the command line.
+        for (String arg : args) {
+            if (!arg.startsWith("-"))
+                ((AppGUI)guiApp).openFile(new File(arg));
+        }
 
         //  Display the preferences dialog if necessary.
         if (setPrefs) {

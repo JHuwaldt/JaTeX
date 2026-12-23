@@ -32,7 +32,7 @@ import jahuwaldt.jatex.latexeditor.LatexEditorPane;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version December 16, 2023
+ * @version December 23, 2026
  */
 public class AmsSpecialMenu extends AbstractMathSymbolMenu {
 
@@ -67,7 +67,7 @@ public class AmsSpecialMenu extends AbstractMathSymbolMenu {
         add(new MathSymbolMenuItem(editorPane, "\\text{ }", "\\text{}", iconPath + "text.png"));
         add(new MathSymbolMenuItem(editorPane, "\\intertext", null));
         add(new MathSymbolMenuItem(editorPane, "\\substack", null));
-        add(new MathSymbolMenuItem(editorPane, "\\subarray", null));
+        add(new MathSymbolMenuItem(editorPane, "\\subarray", "\\begin{subarray}{c}  \\end{subarray}", null));
         add(new MathSymbolMenuItem(editorPane, "\\sideset", null));
 
         fireMaxIconWidth();

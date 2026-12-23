@@ -27,6 +27,7 @@ package jahuwaldt.jatex;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Image;
+import java.awt.Rectangle;
 import java.awt.event.InputEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -39,9 +40,9 @@ import javax.swing.*;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version December 20, 2023
+ * @version December 23, 2026
  */
-public class PNGPanel extends JPanel {
+public class PNGPanel extends JPanel implements Scrollable {
 
     //private static final Logger log = Logger.getLogger(PNGPanel.class.getName());
     private PNGMetaDataHandler pngMetaDataHandler;
@@ -102,6 +103,33 @@ public class PNGPanel extends JPanel {
             // Paint a PNG having translucency information.
             g.drawImage(image, x, y, null);
         }
+    }
+
+    //  Scrollable methods:  fill the scroll pane (keeping the image centered) until the
+    //  image is larger than it, then scroll.
+    @Override
+    public Dimension getPreferredScrollableViewportSize() {
+        return new Dimension(350, 100);
+    }
+
+    @Override
+    public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
+        return 10;
+    }
+
+    @Override
+    public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
+        return orientation == SwingConstants.VERTICAL ? visibleRect.height : visibleRect.width;
+    }
+
+    @Override
+    public boolean getScrollableTracksViewportWidth() {
+        return getParent() instanceof JViewport && getParent().getWidth() > getPreferredSize().width;
+    }
+
+    @Override
+    public boolean getScrollableTracksViewportHeight() {
+        return getParent() instanceof JViewport && getParent().getHeight() > getPreferredSize().height;
     }
 
     /**
@@ -194,6 +222,7 @@ public class PNGPanel extends JPanel {
 
         @Override
         public void mousePressed(MouseEvent e) {
+            showPopup(e);   //  An image can be pasted into an empty panel.
             if (pngImage == null)
                 return;
 
@@ -201,14 +230,10 @@ public class PNGPanel extends JPanel {
                 firstMouseEvent = e;
                 e.consume();
             }
-            showPopup(e);
         }
 
         @Override
         public void mouseReleased(MouseEvent e) {
-            if (pngImage == null)
-                return;
-
             if (isButton1(e)) {
                 firstMouseEvent = null;
             }
