@@ -42,7 +42,7 @@ import javax.swing.JOptionPane;
  * <p> Modified by: Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version December 22, 2023
+ * @version December 23, 2026
  */
 public class PNGMetaDataHandler {
 
@@ -78,6 +78,8 @@ public class PNGMetaDataHandler {
             PNGImage pngImage = new PNGImage(file);
             res = updateMetaData(pngImage);
             
+        } catch (IIOException iioex) {
+            showUnrecognizedImage();
         } catch (FileNotFoundException ex) {
             ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
             Window parent = MDIApplication.getTopWindow();
@@ -106,20 +108,25 @@ public class PNGMetaDataHandler {
         boolean res = false;
 
         try {
-            prefs.setLatexPreamble(pngImage.getLatexPreamble());
-            prefs.setLatexPostamble(pngImage.getLatexPostamble());
-            prefs.setDviPngOptions(pngImage.getDvipngOptions());
-            prefs.setPointSize(pngImage.getPointSize());
+            //  Read everything before changing anything, so that an image with
+            //  incomplete data leaves the current settings alone.
+            String preamble = pngImage.getLatexPreamble();
+            String postamble = pngImage.getLatexPostamble();
+            String options = pngImage.getDvipngOptions();
+            int pointSize = pngImage.getPointSize();
+            String equation = pngImage.getLatexEquation();
+
+            prefs.setLatexPreamble(preamble);
+            prefs.setLatexPostamble(postamble);
+            prefs.setDviPngOptions(options);
+            prefs.setPointSize(pointSize);
 
             pngPanel.setPNGImage(pngImage);
-            latexEditorPane.setText(pngImage.getLatexEquation());
+            latexEditorPane.setText(equation);
             res = true;
 
         } catch (IIOException iioex) {
-            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
-            Window parent = MDIApplication.getTopWindow();
-            JOptionPane.showMessageDialog(parent, resBundle.getString("unrecognizedImgFormatMsg"),
-                    resBundle.getString("unrecognizedImgFormatTitle"), JOptionPane.ERROR_MESSAGE);
+            showUnrecognizedImage();
         } catch (IOException ioex) {
             ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
             Window parent = MDIApplication.getTopWindow();
@@ -128,5 +135,15 @@ public class PNGMetaDataHandler {
         }
 
         return res;
+    }
+
+    /**
+     * Tell the user that an image is not a JaTeX equation.
+     */
+    void showUnrecognizedImage() {
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+        Window parent = MDIApplication.getTopWindow();
+        JOptionPane.showMessageDialog(parent, resBundle.getString("unrecognizedImgFormatMsg"),
+                resBundle.getString("unrecognizedImgFormatTitle"), JOptionPane.ERROR_MESSAGE);
     }
 }

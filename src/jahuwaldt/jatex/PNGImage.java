@@ -24,15 +24,17 @@
 
 package jahuwaldt.jatex;
 
+import jahuwaldt.io.FileUtils;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import javax.imageio.*;
 import javax.imageio.metadata.IIOMetadata;
 import javax.imageio.metadata.IIOMetadataNode;
 import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.ImageOutputStream;
-import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.w3c.dom.bootstrap.DOMImplementationRegistry;
@@ -47,7 +49,7 @@ import org.w3c.dom.ls.LSSerializer;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version December 16, 2023
+ * @version December 23, 2026
  */
 public class PNGImage {
 
@@ -71,68 +73,69 @@ public class PNGImage {
      * file.
      */
     public PNGImage(File file) throws IOException {
-        this(new BufferedInputStream(new FileInputStream(file)));
+        try (InputStream is = new FileInputStream(file)) {
+            read(new BufferedInputStream(is));
+        }
     }
 
     /**
      * Creates a new instance of PNGImage.
-     * The output stream is closed automatically by this method upon completion.
+     * The input stream is closed automatically by this method upon completion.
      * 
      * @param is A stream for reading from a PNG image.
      * @throws java.io.IOException if there are any problems reading from the
      * stream.
      */
     public PNGImage(InputStream is) throws IOException {
-        this(ImageIO.createImageInputStream(is));
-    }
-
-    /**
-     * Creates a new instance of PNGImage.
-     * The output stream is closed automatically by this method upon completion.
-     * 
-     * @param iin A stream for reading from a PNG image.
-     * @throws java.io.IOException if there are any problems reading from the
-     * stream.
-     */
-    public PNGImage(ImageInputStream iin) throws IOException {
-
-        ImageReader reader = null;
-        Iterator readers = ImageIO.getImageReadersByFormatName("png");
-
-        if (readers.hasNext()) {
-            try {
-                reader = (ImageReader)readers.next();
-
-                reader.setInput(iin);
-
-                mImage = reader.readAll(0, null);
-
-                mMetadata = mImage.getMetadata();
-                mRootNode = mMetadata.getAsTree(mMetadata.getNativeMetadataFormatName());
-                
-                if (DEBUG)
-                    printMetadata(mRootNode);
-
-                mTEXtNode = gettEXt(mRootNode);
-            } finally {
-                if (iin != null)
-                    iin.close();
-                if (reader != null)
-                    reader.dispose();
-            }
-        } else {
-            throw new IOException("No PNG reader could be found.");
+        try (InputStream in = is) {
+            read(in);
         }
     }
 
     /**
-     * Write out the PNG with meta-data to the specified file.
+     * Read the image and its meta-data from the specified stream.
+     */
+    private void read(InputStream is) throws IOException {
+        Iterator<ImageReader> readers = ImageIO.getImageReadersByFormatName("png");
+        if (!readers.hasNext())
+            throw new IOException("No PNG reader could be found.");
+
+        ImageReader reader = readers.next();
+        try (ImageInputStream iin = ImageIO.createImageInputStream(is)) {
+            reader.setInput(iin);
+
+            mImage = reader.readAll(0, null);
+
+            mMetadata = mImage.getMetadata();
+            mRootNode = mMetadata.getAsTree(mMetadata.getNativeMetadataFormatName());
+
+            if (DEBUG)
+                printMetadata(mRootNode);
+
+            mTEXtNode = getChild(mRootNode, "tEXt");
+        } finally {
+            reader.dispose();
+        }
+    }
+
+    /**
+     * Write out the PNG with meta-data to the specified file. An existing file is only
+     * replaced once the new one has been completely written.
      * 
      * @param file The file to write the PNG data to.
      * @throws java.io.IOException if there is any problem writing to the file.
      */
     public void writeTo(File file) throws IOException {
-        writeTo(ImageIO.createImageOutputStream(file));
+        File target = file.getAbsoluteFile();
+        File tmp = File.createTempFile("JaTeX", ".tmp", target.getParentFile());
+        try {
+            try (OutputStream out = new FileOutputStream(tmp)) {
+                out.write(getBytes());
+            }
+            FileUtils.rename(tmp, target);
+        } finally {
+            tmp.delete();   //  Does nothing if the rename succeeded.
+        }
     }
 
     /**
@@ -143,26 +146,22 @@ public class PNGImage {
      * @throws java.io.IOException if there is any problem writing to the stream.
      */
     public void writeTo(ImageOutputStream iout) throws IOException {
-        ImageWriter writer = null;
-        Iterator writers = ImageIO.getImageWritersByFormatName("png");
+        Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName("png");
+        if (!writers.hasNext())
+            throw new IOException("No PNG writer could be found.");
 
-        if (writers.hasNext()) {
-            try {
-                writer = (ImageWriter) writers.next();
-                writer.setOutput(iout);
+        ImageWriter writer = writers.next();
+        try (ImageOutputStream out = iout) {
+            writer.setOutput(out);
 
-                mMetadata.setFromTree(mMetadata.getNativeMetadataFormatName(), mRootNode);
+            mMetadata.setFromTree(mMetadata.getNativeMetadataFormatName(), mRootNode);
 
-                if (DEBUG)
-                    printMetadata(mMetadata.getAsTree(mMetadata.getNativeMetadataFormatName()));
+            if (DEBUG)
+                printMetadata(mMetadata.getAsTree(mMetadata.getNativeMetadataFormatName()));
 
-                writer.write(mImage);
-            } finally {
-                if (iout != null)
-                    iout.close();
-                if (writer != null)
-                    writer.dispose();
-            }
+            writer.write(mImage);
+        } finally {
+            writer.dispose();
         }
     }
 
@@ -201,6 +200,7 @@ public class PNGImage {
         
         if (mTempFile == null || !mTempFile.exists()) {
             mTempFile = File.createTempFile("JaTeX", ".png");
+            mTempFile.deleteOnExit();
             writeTo(mTempFile);
         }
 
@@ -344,104 +344,96 @@ public class PNGImage {
     }
 
     /**
-     * Method that sets the specified tEXtEntry key to the specified value
-     * in the PNG meta data.
+     * Method that sets the specified keyword to the specified value in the PNG meta
+     * data. A tEXt entry can only hold Latin-1 characters, so any other text is also
+     * stored in an iTXt (UTF-8) entry.
      * 
      * @param keyword  Keyword indicating the entry in the meta data to be set.
      * @param value The value to store in the meta data with the specified keyword.
      */
     private void settEXtEntry(String keyword, String value) {
-        final String tEXtEntry = "tEXtEntry";
+        boolean latin1 = StandardCharsets.ISO_8859_1.newEncoder().canEncode(value);
 
-        boolean updated = false;
-        Node tEXtEntryNode;
-
-        NodeList nodeList = mTEXtNode.getChildNodes();
-        for (int i = 0; i < nodeList.getLength(); i++) {
-            if (tEXtEntry.equals(nodeList.item(i).getNodeName())) {
-                tEXtEntryNode = nodeList.item(i);
-
-                NamedNodeMap map = tEXtEntryNode.getAttributes();
-                Node keywordNode = map.getNamedItem("keyword");
-
-                if (keyword.equals(keywordNode.getNodeValue())) {
-                    map.getNamedItem("value").setNodeValue(value);
-                    updated = true;
-                    break;
-                }
-            }
+        Element entry = findEntry(mTEXtNode, "tEXtEntry", keyword);
+        if (entry == null) {
+            entry = new IIOMetadataNode("tEXtEntry");
+            entry.setAttribute("keyword", keyword);
+            mTEXtNode.appendChild(entry);
         }
+        entry.setAttribute("value", latin1 ? value
+                : new String(value.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.ISO_8859_1));
 
-        if (!updated) {
-            IIOMetadataNode newtEXtEntryNode = new IIOMetadataNode(tEXtEntry);
-            newtEXtEntryNode.setAttribute("keyword", keyword);
-            newtEXtEntryNode.setAttribute("value", value);
-            mTEXtNode.appendChild(newtEXtEntryNode);
+        Node iTXtNode = getChild(mRootNode, "iTXt");
+        Element old = findEntry(iTXtNode, "iTXtEntry", keyword);
+        if (old != null)
+            iTXtNode.removeChild(old);
+        if (!latin1) {
+            IIOMetadataNode utf = new IIOMetadataNode("iTXtEntry");
+            utf.setAttribute("keyword", keyword);
+            utf.setAttribute("compressionFlag", "FALSE");
+            utf.setAttribute("compressionMethod", "0");
+            utf.setAttribute("languageTag", "");
+            utf.setAttribute("translatedKeyword", "");
+            utf.setAttribute("text", value);
+            iTXtNode.appendChild(utf);
         }
-
+        if (!iTXtNode.hasChildNodes())
+            mRootNode.removeChild(iTXtNode);    //  An empty iTXt node is not valid.
 
         removeTempFile();   // cached file is now stale.
     }
 
     /**
-     * Method that returns the String associated with the specified tEXtEntry
-     * key.
+     * Method that returns the String associated with the specified keyword.
      * 
      * @param keyword The key to return the meta-data for.
      * @return The meta-data String associated with the specified keyword in
      * this PNG's meta-data.
-     * @throws IIOException if there is any problem reading the meta-data.
+     * @throws IIOException if there is no entry for the keyword.
      */
     private String gettEXtEntry(String keyword) throws IIOException {
-        final String tEXtEntry = "tEXtEntry";
-        Node tEXtEntryNode;
-        String tEXtEntryValue = null;
-
-        NodeList nodeList = mTEXtNode.getChildNodes();
-        for (int i = 0; i < nodeList.getLength(); i++) {
-            if (tEXtEntry.equals(nodeList.item(i).getNodeName())) {
-                tEXtEntryNode = nodeList.item(i);
-
-                NamedNodeMap map = tEXtEntryNode.getAttributes();
-                Node keywordNode = map.getNamedItem("keyword");
-
-                if (keyword.equals(keywordNode.getNodeValue())) {
-                    tEXtEntryValue = map.getNamedItem("value").getNodeValue();
-                    break;
-                }
+        NodeList children = mRootNode.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if ("iTXt".equals(children.item(i).getNodeName())) {
+                Element entry = findEntry(children.item(i), "iTXtEntry", keyword);
+                if (entry != null)
+                    return entry.getAttribute("text");
             }
         }
 
-        if (tEXtEntryValue == null) {
+        Element entry = findEntry(mTEXtNode, "tEXtEntry", keyword);
+        if (entry == null)
             throw new IIOException("tEXtEntry with keyword '" + keyword + "' not found!");
-        }
 
-        return tEXtEntryValue;
+        return entry.getAttribute("value");
     }
 
     /**
-     * Return a reference to the root tEXt node in the PNG image meta-data.
-     * 
-     * @param rootNode The root node for all PNG meta-data.
-     * @return The node that is the root of all tEXt data in the PNG file.
+     * Return the entry with the specified name and keyword under a node, or null.
      */
-    private Node gettEXt(Node rootNode) {
-        final String tEXt = "tEXt";
-        Node tEXtNode = null;
-
-        NodeList nodeList = rootNode.getChildNodes();
+    private static Element findEntry(Node parent, String name, String keyword) {
+        NodeList nodeList = parent.getChildNodes();
         for (int i = 0; i < nodeList.getLength(); i++) {
-            if (tEXt.equals(nodeList.item(i).getNodeName())) {
-                tEXtNode = nodeList.item(i);
-                break;
-            }
+            Node node = nodeList.item(i);
+            if (name.equals(node.getNodeName()) && keyword.equals(((Element)node).getAttribute("keyword")))
+                return (Element)node;
         }
-        if (tEXtNode == null) {
-            tEXtNode = new IIOMetadataNode(tEXt);
-            rootNode.appendChild(tEXtNode);
-        }
+        return null;
+    }
 
-        return tEXtNode;
+    /**
+     * Return the child of a meta-data node with the specified name, creating it if it
+     * does not exist.
+     */
+    private static Node getChild(Node parent, String name) {
+        NodeList nodeList = parent.getChildNodes();
+        for (int i = 0; i < nodeList.getLength(); i++) {
+            if (name.equals(nodeList.item(i).getNodeName()))
+                return nodeList.item(i);
+        }
+        Node node = new IIOMetadataNode(name);
+        parent.appendChild(node);
+        return node;
     }
 
     /**

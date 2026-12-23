@@ -1,6 +1,7 @@
 # Build output
 /bin/
 /bin-test/
+/bin-test/
 /build/
 /jars/
 /dist/

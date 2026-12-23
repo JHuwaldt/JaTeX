@@ -24,12 +24,9 @@ import jahuwaldt.jatex.latexeditor.LatexEditorPane;
 import jahuwaldt.jatex.latexeditor.MathSymbolButton;
 import jahuwaldt.swing.*;
 import java.awt.*;
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.desktop.QuitEvent;
 import java.awt.desktop.QuitHandler;
 import java.awt.desktop.QuitResponse;
-import java.awt.dnd.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
@@ -139,93 +136,8 @@ public class MainWindow extends JFrame {
         //  Position the window so that each new window can be seen.
         AppUtilities.positionWindow(this, getWidth(), getHeight());
 
-        //  Add support for drag and drop to this image topPanel.
-        new DropTarget(_pngPanel, DnDConstants.ACTION_COPY, new FileDTListener(), true);
-
         //  Have the editor field request the focus.
         _latexEditorPane.requestFocusInWindow();
-    }
-
-    //-----------------------------------------------------------------------------------
-    /**
-     * A class that listens for Drag & Drop events that contain files. When a drop event
-     * is received, this class reads in any PNG files that were dropped.
-     */
-    private class FileDTListener extends DropTargetAdapter {
-
-        /**
-         * Called when a drag operation is ongoing, while the mouse pointer is still over
-         * the operable part of the drop site for the <code>DropTarget</code> registered
-         * with this listener. This implementation will accept only COPY drop actions for
-         * javaFileListFlavor flavors.
-         */
-        @Override
-        public void dragOver(DropTargetDragEvent ev) {
-            dropTargetDrag(ev);
-        }
-
-        /**
-         * Called if the user has modified the current drop gesture. This implementation
-         * will accept only COPY drop actions for javaFileListFlavor flavors.
-         */
-        @Override
-        public void dropActionChanged(DropTargetDragEvent ev) {
-            dropTargetDrag(ev);
-        }
-
-        private void dropTargetDrag(DropTargetDragEvent ev) {
-            //  Accept only file list compatible data.
-            if (ev.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
-                ev.acceptDrag(DnDConstants.ACTION_COPY);    //  Accept only a COPY type of transfer.
-            } else {
-                ev.rejectDrag();
-            }
-        }
-
-        /**
-         * Called when the drag operation has terminated with a drop on the operable part
-         * of the drop site for the <code>DropTarget</code> registered with this listener.
-         * This implementation will process the drop event, extract the file list and load
-         * the first PNG file found in the list.
-         */
-        @Override
-        public void drop(DropTargetDropEvent ev) {
-
-            //  Accept only COPY drops.
-            ev.acceptDrop(DnDConstants.ACTION_COPY);
-
-            try {
-                ev.getSource();
-                List<File> files = (List<File>)ev.getTransferable().getTransferData(DataFlavor.javaFileListFlavor);
-
-                //  Process the files, one at a time.
-                for (File theFile : files) {
-
-                    //  Is the file a real file (and not a directory)?
-                    if (theFile.isFile()) {
-                        //  Is the file a PNG image file?
-                        PNGImage mImage;
-                        try {
-                            mImage = new PNGImage(theFile);
-
-                            //  We have a valid PNG image.
-                            if (_pngPanel.updateMetaData(mImage)) {
-                                _pngPanel.setPNGImage(mImage);
-                                break;
-                            }
-
-                        } catch (Exception e) {
-                            //  Not a properly formatted PNG image file so continue.
-                        }
-                    }
-                }
-
-            } catch (UnsupportedFlavorException | IOException ex) {
-                ex.printStackTrace();
-            }
-
-            ev.dropComplete(true);
-        }
     }
 
     /**
