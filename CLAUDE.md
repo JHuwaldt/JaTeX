@@ -19,7 +19,7 @@ ant clean install  # full rebuild
 ```
 
 - The `install` target builds `dist/JaTeX.app` with jarbundler, copies in a JRE from `../MyJavaLib/universal_jre-main`, and ad hoc signs it with `codesign`. It only works on macOS with that sibling folder present.
-- `buildDistributions.sh` assembles the Windows/Linux/Mac/source release archives (run `ant clean install` first). The source archive comes from `git archive HEAD`, so only committed files are included. `makeDmg.sh` lays out the Mac disk image through Finder and so needs a login session. The Windows zip gets its DOS line endings from `zip -l`.
+- `scripts/buildDistributions.sh` assembles the Windows/Linux/Mac/source release archives (run `ant clean install` first). The source archive comes from `git archive HEAD`, so only committed files are included. `scripts/makeDmg.sh` lays out the Mac disk image through Finder and so needs a login session. The Windows zip gets its DOS line endings from `zip -l`.
 - `resources_macosx/localizations/` must exist (`build.xml` copies it), which is why it holds a `.gitkeep`.
 - Releases: the version string is in `version` in `build.xml`, `appVersion` and `appModDate` in `resources/appStrings.properties`, and the header and revision history of `README.txt`.
 

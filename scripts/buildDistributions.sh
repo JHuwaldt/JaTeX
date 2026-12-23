@@ -11,6 +11,9 @@
 #
 # Run "ant clean install" first.
 
+# Work from the project folder, wherever this script is run from.
+cd "$(dirname "$0")/.." || exit 1
+
 # Build the windows distribution.
 DEST_FILE_PFX="JaTeX_Windows"
 DEST_DIR="dist/"$DEST_FILE_PFX
@@ -70,4 +73,4 @@ cp Licenses/*.* $DEST_DIR/Licenses/.
 cp -R dist/"JaTeX.app" $DEST_DIR/"JaTeX.app"
 ln -s /Applications $DEST_DIR/Applications
 cp README.txt $DEST_DIR/.
-./makeDmg.sh $DEST_DIR "JaTeX" dist/$DEST_FILE_PFX.dmg "JaTeX.app"
+./scripts/makeDmg.sh $DEST_DIR "JaTeX" dist/$DEST_FILE_PFX.dmg "JaTeX.app"

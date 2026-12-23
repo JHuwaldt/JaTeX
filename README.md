@@ -55,6 +55,7 @@ Running `ant` with no target also builds the macOS application in `dist/`. That 
 | `src/JaTeX.java`, `src/jahuwaldt/jatex/` | The application |
 | `src/jahuwaldt/` (the rest) | Shared Swing and file code, kept in step with the author's separate `jahuwaldt-java-lib` library |
 | `resources/` | User interface text and images |
+| `scripts/` | Release packaging scripts |
 | `test/`, `lib-test/` | Tests and the JUnit launcher |
 
 ## License
