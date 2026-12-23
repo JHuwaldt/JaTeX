@@ -40,6 +40,7 @@ import java.util.List;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 import java.util.ResourceBundle;
+import java.util.concurrent.ExecutionException;
 import javax.swing.*;
 
 /**
@@ -70,6 +71,11 @@ public class MainWindow extends JFrame {
 
     //  The list containing the font size selection.
     private JComboBox _fontSizeList;
+
+    //  The controls that run LaTeX, and whether it is running now.
+    private JButton _typesetButton;
+    private JMenuItem _typesetMenuItem;
+    private boolean _typesetting;
 
     //  Some menu items we need.
     private JMenu _editMenu;
@@ -239,6 +245,7 @@ public class MainWindow extends JFrame {
         btn.setToolTipText(resBundle.getString("typesetBtnToolTipText"));
         btn.setEnabled(true);
         this.getRootPane().setDefaultButton(btn);   //  Make this the default button.
+        _typesetButton = btn;
         bottomBtnPanel.add(Box.createGlue());
         bottomBtnPanel.add(btn);
 
@@ -974,6 +981,7 @@ public class MainWindow extends JFrame {
 
         //  Add an accelerator to the Run LaTeX command.
         JMenuItem menuItem = menu.getItem(0);
+        _typesetMenuItem = menuItem;
         menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()));
 
         //  Create a Window's menu.
@@ -1039,49 +1047,43 @@ public class MainWindow extends JFrame {
             return;
         }
 
-        // Use a SwingWorker to run the native latex and dvipng processes.
-        SwingWorker worker = new SwingWorker<PNGImage, Object>() {
-            PNGImage pngImage;
-            Exception exception = null;
+        if (_typesetting)
+            return;     //  One at a time.
+        setTypesetting(true);
 
+        // Use a SwingWorker to run the native latex and dvipng processes.
+        SwingWorker<PNGImage, Object> worker = new SwingWorker<PNGImage, Object>() {
             @Override
-            public PNGImage doInBackground() {
-                try {
-                    pngImage = _nativeRuntime.exec(input);
-                } catch (IOException | InterruptedException ex) {
-                    // defer errorDialog popup to the event dispatching thread
-                    exception = ex;
-                }
-                // defer errorDialog popup to the event dispatching thread
-                return pngImage;
+            public PNGImage doInBackground() throws IOException, InterruptedException {
+                return _nativeRuntime.exec(input);
             }
 
             @Override
             protected void done() {
+                setTypesetting(false);
                 ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
-                if (nonNull(exception)) {
-                    AppUtilities.showException(null, resBundle.getString("latexRunErrorTitle"), "", exception);
+                try {
+                    _pngPanel.setPNGImage(get());
 
-                } else if (nonNull(pngImage)) {
-                    String currentEquation = _latexEditorPane.getText();
-                    try {
-                        pngImage.setLatexPreamble(prefs.getLatexPreamble());
-                        pngImage.setLatexPostamble(prefs.getLatexPostamble());
-                        pngImage.setDvipngOptions(prefs.getDviPngOptions());
-                        pngImage.setLatexEquation(currentEquation);
-                        pngImage.setPointSize(prefs.getPointSize());
-
-                        _pngPanel.setPNGImage(pngImage);
-
-                    } catch (IOException ex) {
-                        JOptionPane.showMessageDialog(MainWindow.this, ex.getMessage(),
-                                resBundle.getString("setPNGFailedErrorTitle"), JOptionPane.ERROR_MESSAGE);
-                    }
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException ex) {
+                    //  Includes unexpected errors, which would otherwise be lost.
+                    AppUtilities.showException(MainWindow.this, resBundle.getString("latexRunErrorTitle"),
+                            "", ex.getCause());
+                } catch (IOException ex) {
+                    JOptionPane.showMessageDialog(MainWindow.this, ex.getMessage(),
+                            resBundle.getString("setPNGFailedErrorTitle"), JOptionPane.ERROR_MESSAGE);
                 }
-
             }
         };
         worker.execute();
+    }
+
+    private void setTypesetting(boolean flag) {
+        _typesetting = flag;
+        _typesetButton.setEnabled(!flag);
+        _typesetMenuItem.setEnabled(!flag);
     }
 
     /**

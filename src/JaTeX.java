@@ -77,7 +77,7 @@ public class JaTeX implements MainApp {
         MDIApplication.setPreferences(prefs);
 
         // Check the configuration.
-        boolean setPrefs = prefs.hasLatex();
+        boolean setPrefs = !prefs.hasLatex();
 
         // Create an instance of an application window to get the program rolling.
         String title = RESBUNDLE.getString("appName") + ", "

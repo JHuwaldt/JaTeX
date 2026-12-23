@@ -23,11 +23,15 @@
  */
 
 package jahuwaldt.jatex;
-    
+
 import jahuwaldt.io.FileUtils;
 import jahuwaldt.swing.MDIApplication;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.text.MessageFormat;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Execute Latex and dvipng on the equation latex file.
@@ -35,11 +39,14 @@ import java.util.*;
  * <p>  Modified by:  Joseph A. Huwaldt  </p>
  *
  * @author Jess Thrysoee, 2006
- * @version December 22, 2023
+ * @version December 23, 2026
  */
 @SuppressWarnings("StaticNonFinalUsedInInitialization")
 public class RunLatex {
     private static boolean DEBUG = false;   //  Setting to "true" causes temp files to not be deleted and output to stdout.
+
+    //  The most program output that is kept for error messages.
+    private static final int MAX_OUTPUT = 100_000;
     
     private static File tmpDir = new File(System.getProperty("java.io.tmpdir"));
     static {
@@ -56,8 +63,9 @@ public class RunLatex {
 
     private final ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
     private final AppPreferences preferences;
-    private final ProcessBuilder processBuilder;
-    private InputHandler inputHandler;
+
+    //  How long latex or dvipng may run before it is stopped (milliseconds).
+    private long timeout = 60_000;
 
     /**
      * Creates a new instance of RunLatex
@@ -66,87 +74,113 @@ public class RunLatex {
      */
     public RunLatex(AppPreferences preferences) {
         this.preferences = preferences;
-        this.processBuilder = new ProcessBuilder();
-        
-        //  Make sure the path to the location of the latex tools is in the processBuilder search path.
-        String latexPath = new File(preferences.getLatexApplication()).getParent();
-        Map<String, String> env = this.processBuilder.environment();
-        String path = env.get("PATH");
-        if (Objects.nonNull(path)) {
-            if (!path.contains(latexPath)) {
-                path = path + File.pathSeparator + latexPath;
-                env.put("PATH", path);
-            }
-        }
+    }
+
+    /**
+     * Set how long latex or dvipng may run before it is stopped.
+     */
+    void setTimeout(long millis) {
+        timeout = millis;
     }
 
     /**
      * Run the native latex and dvipng programs returning the resulting PNG image.
      * 
      * @param input  The user input LaTeX equation code to be rendered.
-     * @return A PNGImage containing the rendering of the LaTeX code.
+     * @return A PNGImage containing the rendering of the LaTeX code, along with the code
+     *         and settings used to render it.
      * @throws IOException if there are any file problems or problems with running latex or dvipng.
      * @throws InterruptedException if the thread is interrupted.
      */
     public PNGImage exec(String input) throws IOException, InterruptedException {
-        PNGImage pngImage = null;
+
+        //  Read the settings once, so that the image records exactly what was rendered
+        //  even if the user changes something while this is running.
+        String preamble = preferences.getLatexPreamble();
+        String postamble = preferences.getLatexPostamble();
+        String options = preferences.getDviPngOptions();
+        List<String> optionsList = preferences.getDviPngOptionsList();
+        int ptSize = preferences.getPointSize();
+        File latex = findProgram(preferences.getLatexApplication());
+        File dvipng = findProgram(preferences.getDviPngApplication());
 
         //  Create a LaTeX input file.
-        File latexFile = writeLatexFile(input);
-        String basePath = latexFile.getPath().replaceAll("\\.tex$", "");
+        File latexFile = writeLatexFile(preamble, input, postamble);
+        String baseName = latexFile.getName().replaceAll("\\.tex$", "");
+        String basePath = new File(tmpDir, baseName).getPath();
 
         try {
-            //  Run latex.
-            if (runLatex(latexFile) == 0) {
-                File dviFile = new File(basePath + ".dvi");
-                String pngFilePath = basePath + ".png";
+            //  Run latex.  Only file names are passed (the working directory is tmpDir)
+            //  because TeX can't handle some characters found in Windows paths.
+            List<String> cmd = new ArrayList<>();
+            cmd.add(latex.getAbsolutePath());
+            cmd.add(latexFile.getName());
+            Result result = run(cmd, latex, dvipng);
+            if (result.exitValue != 0)
+                throw new IOException(resBundle.getString("latexErrorPrefix") + " " + result.output);
 
-                if (!dviFile.exists()) {
-                    throw new IOException(resBundle.getString("dviFileNotFound"));
-                }
+            File dviFile = new File(basePath + ".dvi");
+            if (!dviFile.exists())
+                throw new IOException(resBundle.getString("dviFileNotFound"));
 
-                //  Run dvipng
-                if (runDvipng(dviFile, pngFilePath) != 0) {
-                    throw new IOException(resBundle.getString("dvipngErrorPrefix") + " " + inputHandler.getText());
-                }
+            //  Run dvipng
+            cmd = new ArrayList<>();
+            cmd.add(dvipng.getAbsolutePath());
+            cmd.addAll(optionsList);
 
-                //  Get the resulting PNG image.
-                pngImage = new PNGImage(new File(pngFilePath));
-            } else {
-                throw new IOException(resBundle.getString("latexErrorPrefix") + " " + inputHandler.getText());
-            }
+            //  Scale the output to the point size (10 pt => 72.27 dpi).  The resolution
+            //  must always be given because dvipng defaults to 100 dpi.
+            cmd.add("-D");
+            cmd.add(Float.toString(ptSize*72.27F/10));
+
+            cmd.add("-o");
+            cmd.add(baseName + ".png");
+            cmd.add(dviFile.getName());
+            result = run(cmd, latex, dvipng);
+            if (result.exitValue != 0)
+                throw new IOException(resBundle.getString("dvipngErrorPrefix") + " " + result.output);
+
+            //  Get the resulting PNG image.
+            PNGImage pngImage = new PNGImage(new File(basePath + ".png"));
+            pngImage.setLatexPreamble(preamble);
+            pngImage.setLatexPostamble(postamble);
+            pngImage.setDvipngOptions(options);
+            pngImage.setLatexEquation(input);
+            pngImage.setPointSize(ptSize);
+            return pngImage;
+
         } finally {
             if (!DEBUG)
                 deleteTempFiles(basePath);
         }
+    }
 
-        return pngImage;
+    private File findProgram(String name) throws IOException {
+        File program = AppPreferences.findExecutable(name);
+        if (program == null)
+            throw new IOException(MessageFormat.format(resBundle.getString("programNotFound"), name));
+        return program;
     }
 
     /**
      * Method that writes out the LaTeX file to be run through latex.
-     * 
-     * @param input  The user input LaTeX equation code to be rendered.
-     * @return A file reference to the LaTeX input file.
-     * @throws IOException if there are any problems working with the files.
      */
-    private File writeLatexFile(String input) throws IOException {
+    private File writeLatexFile(String preamble, String input, String postamble) throws IOException {
         File latexFile = File.createTempFile("JaTeX", ".tex", tmpDir);
 
-        try (BufferedWriter out = new BufferedWriter(new FileWriter(latexFile))) {
+        try (BufferedWriter out = Files.newBufferedWriter(latexFile.toPath(), StandardCharsets.UTF_8)) {
             out.write("\\nonstopmode\n");
-            out.write(preferences.getLatexPreamble().trim());
+            out.write(preamble.trim());
             out.newLine();
             out.write(input.trim());
             out.newLine();
-            out.write(preferences.getLatexPostamble().trim());
+            out.write(postamble.trim());
             out.newLine();
-         }
-        
+        }
+
         if (DEBUG) {
-            List<String> lines = FileUtils.readlines(latexFile);
             System.out.println("Wrote latex file:  " + latexFile);
-            for (String line : lines) {
+            for (String line : FileUtils.readlines(latexFile)) {
                 System.out.println("  " + line);
             }
         }
@@ -155,90 +189,56 @@ public class RunLatex {
     }
 
     /**
-     * Run the latex code using the supplied input file.
-     * 
-     * @param latexFile  The LaTeX input file to process.
-     * @return The exit value of the latex process. By convention, 0 indicates normal termination.
-     * @throws IOException if there are any problems.
-     * @throws InterruptedException if the thread is interrupted
-     */
-    private int runLatex(File latexFile) throws IOException, InterruptedException {
-        List<String> cmd = new ArrayList();
-        cmd.add(preferences.getLatexApplication());
-        cmd.add(latexFile.getPath());
-
-        return runProcessBuilder(cmd);
-    }
-
-    /**
-     * Run the dvipng code using the supplied DVI file and the desired PNG file path.
-     * 
-     * @param dviFile The DVI file to be processed into a PNG.
-     * @param pngFilePath The desired path to the output PNG file.
-     * @return The exit value of the dvipng process. By convention, 0 indicates normal termination.
-     * @throws IOException if there are any problems.
-     * @throws InterruptedException if the thread is interrupted
-     */
-    private int runDvipng(File dviFile, String pngFilePath) throws IOException, InterruptedException {
-        List<String> cmd = new ArrayList();
-        cmd.add(preferences.getDviPngApplication());
-        cmd.addAll(preferences.getDviPngOptionsList());
-        
-        //  Get the point size and if != 10 use the dpi option to scale the output.
-        int ptSize = preferences.getPointSize();
-        if (ptSize != 10) {
-            float dpi = ptSize*72.27F/10;   //  Default dpi = 72.27; default point size = 10 pt
-            cmd.add("-D");
-            cmd.add(Float.toString(dpi));
-        }
-        
-        cmd.add("-o");
-        cmd.add(pngFilePath);
-        cmd.add(dviFile.getPath());
-
-        return runProcessBuilder(cmd);
-    }
-
-    /**
-     * Run an external process using a ProcessBuilder.
+     * Run an external process, stopping it if it takes too long.
      * 
      * @param command The list of commands to be run.
-     * @return The exit value of the process. By convention, 0 indicates normal termination.
-     * @throws IOException if there are any problems.
-     * @throws InterruptedException if the thread is interrupted
+     * @param tools The programs whose folders need to be on the search path.
      */
-    private int runProcessBuilder(List<String> command) throws IOException, InterruptedException {
-        processBuilder.command(command);
+    private Result run(List<String> command, File... tools) throws IOException, InterruptedException {
+        ProcessBuilder processBuilder = new ProcessBuilder(command);
         processBuilder.directory(tmpDir);
         processBuilder.redirectErrorStream(true);
-        
-        if (DEBUG) {
-            System.out.println("command = ");
-            for (String str : command) {
-                System.out.println("  " + str);
-            }
-            System.out.println("tmpDir = " + tmpDir);
-        }
-        
-        Process process = processBuilder.start();
-        inputHandler = new InputHandler(process.getInputStream());
 
-        inputHandler.start();
-        int exitValue = process.waitFor();
-        inputHandler.join(3000);   // wait for all input to be read
-        
-        if (DEBUG) {
-            String stdout = inputHandler.getText();
-            System.out.println("stdout = \n" + stdout);
+        //  Make sure the folders holding the latex tools are on the search path.
+        Map<String, String> env = processBuilder.environment();
+        String path = env.getOrDefault("PATH", "");
+        for (File tool : tools) {
+            String folder = tool.getAbsoluteFile().getParent();
+            if (!Arrays.asList(path.split(File.pathSeparator)).contains(folder))
+                path = path + File.pathSeparator + folder;
         }
-        
-        return exitValue;
+        env.put("PATH", path);
+
+        if (DEBUG)
+            System.out.println("command = " + command + " in " + tmpDir);
+
+        Process process = processBuilder.start();
+        process.getOutputStream().close();  //  Never wait for keyboard input.
+        InputHandler inputHandler = new InputHandler(process.getInputStream());
+        inputHandler.start();
+
+        try {
+            if (!process.waitFor(timeout, TimeUnit.MILLISECONDS))
+                throw new IOException(MessageFormat.format(resBundle.getString("processTimeout"),
+                        new File(command.get(0)).getName(), timeout/1000));
+        } finally {
+            if (process.isAlive()) {
+                process.descendants().forEach(ProcessHandle::destroyForcibly);
+                process.destroyForcibly().waitFor();
+            }
+        }
+        inputHandler.join(3000);   // wait for all input to be read
+
+        if (DEBUG)
+            System.out.println("stdout = \n" + inputHandler.getText());
+
+        return new Result(process.exitValue(), inputHandler.getText());
     }
 
     /**
      * Delete the temporary files created when running the latex processes.
      * 
-     * @param basePath Path to the directory holding the temporary files.
+     * @param basePath Path to the temporary files without the extension.
      */
     private static void deleteTempFiles(String basePath) {
         String[] extensions = {".tex", ".log", ".dvi", ".aux", ".png"};
@@ -247,43 +247,41 @@ public class RunLatex {
         }
     }
 
+    private static class Result {
+
+        final int exitValue;
+        final String output;
+
+        Result(int exitValue, String output) {
+            this.exitValue = exitValue;
+            this.output = output;
+        }
+    }
+
     private static class InputHandler extends Thread {
 
         private final InputStream is;
-        private final StringBuffer text;
-        private IOException ioex;
+        private final StringBuffer text = new StringBuffer();
 
         InputHandler(InputStream is) {
             this.is = is;
-            this.text = new StringBuffer();
+            setDaemon(true);
         }
 
-        public String getText() throws IOException {
-            synchronized (text) {
-                if (ioex != null) {
-                    throw ioex;
-                }
-
-                return text.toString();
-            }
+        String getText() {
+            return text.toString();
         }
 
         @Override
         public void run() {
-            BufferedReader buf = new BufferedReader(new InputStreamReader(is));
-            String line;
-            try {
-                try {
-                    synchronized (text) {
-                        while ((line = buf.readLine()) != null) {
-                            text.append(line).append("\n");
-                        }
-                    }
-                } finally {
-                    buf.close();
+            try (BufferedReader buf = new BufferedReader(new InputStreamReader(is))) {
+                String line;
+                while ((line = buf.readLine()) != null) {
+                    if (text.length() < MAX_OUTPUT)
+                        text.append(line).append("\n");
                 }
             } catch (IOException ex) {
-                ioex = ex;
+                text.append(ex.toString());
             }
         }
     }

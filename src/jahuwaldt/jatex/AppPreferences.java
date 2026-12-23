@@ -28,7 +28,7 @@ import javax.swing.*;
  * Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 10, 2013
- * @version December 22, 2023
+ * @version December 23, 2026
  */
 public class AppPreferences implements jahuwaldt.swing.Preferences {
 
@@ -78,11 +78,16 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
     private static String latexApp_default = LATEX_APP_DEFAULT;
     private static String dvipngApp_default = DVIPNG_APP_DEFAULT;
 
+    //  Folders searched for programs in addition to the PATH.  Java applications on
+    //  MacOS do not get the user's PATH, so the usual TeX locations are listed here.
+    private static final String[] EXTRA_PATHS = {"/Library/TeX/texbin", "/usr/local/bin",
+        "/opt/homebrew/bin", "/opt/local/bin", "/sw/bin"};
+
     static {
         if (!AppUtilities.isWindows()) {
             //  Assume we have a UNIX-like system.
-            latexApp_default = findExecutablePath("latex", LATEX_APP_DEFAULT);
-            dvipngApp_default = findExecutablePath("dvipng", DVIPNG_APP_DEFAULT);
+            latexApp_default = defaultPath(LATEX_APP_DEFAULT);
+            dvipngApp_default = defaultPath(DVIPNG_APP_DEFAULT);
         }
     }
 
@@ -199,8 +204,9 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
      * Return the dvipng options as a list with a single option in each element.
      */
     public synchronized List<String> getDviPngOptionsList() {
-        String[] opts = getDviPngOptions().split("\\s+");
-        return Arrays.asList(opts);
+        List<String> opts = new ArrayList<>(Arrays.asList(getDviPngOptions().split("\\s+")));
+        opts.removeIf(String::isEmpty);
+        return opts;
     }
 
     /**
@@ -498,8 +504,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
                 public void actionPerformed(ActionEvent evt) {
                     JTextField tf = (JTextField)evt.getSource();
                     String path = tf.getText();
-                    File file = new File(path);
-                    if (file.exists())
+                    if (nonNull(findExecutable(path)))
                         AppPreferences.this.set(prefKey, path);
                     else {
                         ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
@@ -514,8 +519,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
                 public void focusLost(FocusEvent evt) {
                     JTextField tf = (JTextField)evt.getSource();
                     String path = tf.getText();
-                    File file = new File(path);
-                    if (file.exists())
+                    if (nonNull(findExecutable(path)))
                         AppPreferences.this.set(prefKey, path);
                     else {
                         ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
@@ -704,66 +708,82 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
     }
 
     /**
-     * Method that, on UNIX platforms ONLY, uses the "which" command to locate the
-     * specified executable on the search path.
+     * Locate a program.
      *
-     * @param name        The name of the executable to search for.
-     * @param defaultPath The default path to return if the executable can't be found.
-     * @return The path to the executable or the defaultPath if the executable can't be
-     *         found.
+     * @param name The path to a program or just the name of a program to be searched for
+     *             on the search path.
+     * @return The program file or null if it can't be found or isn't executable.
      */
-    private static String findExecutablePath(String name, String defaultPath) {
-        //  Assumes we have a UNIX-like system.
-        List<String> cmds = new ArrayList();
-        cmds.add("which");
-        cmds.add(name);
-        File dir = new File(System.getProperty("user.dir"));
-        try {
-            List<String> output = runCommand(cmds, dir, true);
-            if (!output.isEmpty()) {
-                String line = output.get(0);
-                if (!line.contains("No such file")) {
-                    return line;
-                }
+    static File findExecutable(String name) {
+        if (isNull(name) || name.trim().isEmpty())
+            return null;
+
+        List<String> names = new ArrayList<>();
+        names.add(name);
+        if (AppUtilities.isWindows() && !name.toLowerCase().endsWith(".exe"))
+            names.add(name + ".exe");
+
+        List<String> folders = new ArrayList<>();
+        if (name.contains("/") || name.contains(File.separator))
+            folders.add(null);      //  Already a path.
+        else {
+            String path = System.getenv("PATH");
+            if (nonNull(path))
+                folders.addAll(Arrays.asList(path.split(File.pathSeparator)));
+            if (!AppUtilities.isWindows()) {
+                folders.addAll(Arrays.asList(EXTRA_PATHS));
+                folders.add(System.getProperty("user.home") + "/bin");
             }
-        } catch (Exception ignore) { }
-        return defaultPath;
+        }
+
+        for (String folder : folders) {
+            for (String n : names) {
+                File file = new File(folder, n);
+                if (file.isFile() && file.canExecute())
+                    return file;
+            }
+        }
+        return null;
     }
 
     /**
-     * Returns true if this system has the required programs on the search path.
+     * Return the location of the named program, or the name if it can't be found.
+     */
+    private static String defaultPath(String name) {
+        File file = findExecutable(name);
+        return isNull(file) ? name : file.getPath();
+    }
+
+    /**
+     * Returns true if this system has the required programs.
      */
     public boolean hasLatex() {
 
         try {
-            File dir = new File(System.getProperty("user.dir"));
-
             //  Look for latex
-            List<String> cmds = new ArrayList();
-            cmds.add(getLatexApplication());
-            cmds.add("-v");
-            List<String> output = runCommand(cmds, dir, true);
-            if (output.isEmpty())
+            if (!isProgram(getLatexApplication(), "TeX"))
                 return false;
-            String line = output.get(0);
-            if (!line.contains("TeX")) {
-                return false;
-            }
 
             //  Look for dvipng
-            cmds.set(0, getDviPngApplication());
-            output = runCommand(cmds, dir, true);
-            if (output.isEmpty())
+            if (!isProgram(getDviPngApplication(), "dvipng"))
                 return false;
-            line = output.get(0);
-            if (!line.contains("This is dvipng")) {
-                return false;
-            }
 
         } catch (Exception e) {
             return false;
         }
 
         return true;
+    }
+
+    /**
+     * Returns true if the program's version message contains the expected text.
+     */
+    private static boolean isProgram(String name, String expected) throws IOException, InterruptedException {
+        File program = findExecutable(name);
+        if (isNull(program))
+            return false;
+        File dir = new File(System.getProperty("user.dir"));
+        List<String> output = runCommand(Arrays.asList(program.getAbsolutePath(), "-v"), dir, true);
+        return String.join("\n", output).contains(expected);
     }
 }
