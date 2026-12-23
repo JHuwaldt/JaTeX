@@ -42,6 +42,7 @@ import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 import java.util.ResourceBundle;
 import java.util.concurrent.ExecutionException;
+import javax.swing.border.Border;
 import javax.swing.*;
 
 /**
@@ -389,9 +390,7 @@ public class MainWindow extends JFrame {
         for (int i = 0; i < num; ++i) {
             JButton btn = (JButton)botPanel.getComponent(i);
             btn.setFont(new java.awt.Font("SansSerif", 0, 10));
-            btn.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createEmptyBorder(2, 2, 2, 2),
-                    BorderFactory.createRaisedBevelBorder()));
+            btn.setBorder(createTextButtonBorder());
         }
 
         //  Configure the spring layout for the botPanel.
@@ -473,9 +472,7 @@ public class MainWindow extends JFrame {
         JButton btn = new MathSymbolButton(_latexEditorPane, "\\mathcal{}", resBundle.getString("calligraphicLabel"),
                 resBundle.getString("calligraphicToolTipText"), null, 9);
         btn.setFont(new java.awt.Font("SansSerif", 0, 10));
-        btn.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createEmptyBorder(2, 2, 2, 2),
-                BorderFactory.createRaisedBevelBorder()));
+        btn.setBorder(createTextButtonBorder());
         botPanel.add(btn);
         botPanel.add(Box.createGlue());
 
@@ -546,9 +543,7 @@ public class MainWindow extends JFrame {
         JButton btn = new MathSymbolButton(_latexEditorPane, "\\neg", resBundle.getString("negLabel"),
                 resBundle.getString("negToolTipText"), null);
         btn.setFont(new java.awt.Font("SansSerif", 0, 10));
-        btn.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createEmptyBorder(2, 2, 2, 2),
-                BorderFactory.createRaisedBevelBorder()));
+        btn.setBorder(createTextButtonBorder());
         botPanel.add(btn);
         botPanel.add(Box.createGlue());
 
@@ -686,6 +681,18 @@ public class MainWindow extends JFrame {
     }
 
     /**
+     * Returns the border for the palette buttons that have a text label. The space
+     * inside the bevel keeps the label from being drawn over the button's edge.
+     */
+    private static Border createTextButtonBorder() {
+        return BorderFactory.createCompoundBorder(
+                BorderFactory.createEmptyBorder(2, 2, 2, 2),
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createRaisedBevelBorder(),
+                        BorderFactory.createEmptyBorder(1, 4, 1, 4)));
+    }
+
+    /**
      * Method that creates a palette of options for misc. equation elements.
      */
     private Container createMiscPalette() {
@@ -795,9 +802,7 @@ public class MainWindow extends JFrame {
         int num = topPanel.getComponentCount();
         for (int i = 0; i < num; ++i) {
             JButton btn = (JButton)topPanel.getComponent(i);
-            btn.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createEmptyBorder(2, 2, 2, 2),
-                    BorderFactory.createRaisedBevelBorder()));
+            btn.setBorder(createTextButtonBorder());
         }
 
         panel.add(Box.createGlue());
